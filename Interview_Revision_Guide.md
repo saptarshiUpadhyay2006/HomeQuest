@@ -60,7 +60,10 @@ listingSchema.post("findOneAndDelete", async (listing) => {
 
 ### Authentication (Local + Google OAuth)
 * **Local Strategy**: Managed using Passport.js and `passport-local-mongoose`. This plugin simplifies salting and hashing credentials, storing the result in the database via the **PBKDF2 (Password-Based Key Derivation Function 2)** algorithm.
-* **OAuth 2.0 Strategy**: Implemented using Passport's `GoogleStrategy`. This delegates credentials check securely to Google.
+* **OAuth 2.0 Strategy**: Implemented using Passport's `GoogleStrategy` with the `state` check on.
+* **Account takeover avoided**: signup does not verify emails, so linking Google to an account by email alone would let someone register your address first and keep password access. Linking now needs you to be signed in.
+* **CSRF**: unsafe requests must carry a same-origin `Sec-Fetch-Site` or `Origin`; the cookie is `SameSite=Lax`. The webhook is exempt because it is authenticated by HMAC.
+* **Rate limiting**: counters live in MongoDB, because serverless instances do not share memory.
 * **Persistent Sessions**: Sessions are initialized via `express-session` and saved persistently using **MongoStore** to avoid resetting user logins on server reboots.
 
 ### Authorization Gates & Guards
@@ -106,30 +109,22 @@ sequenceDiagram
 ```
 
 ### Signature Verification Algorithm
-Inside [controllers/booking.js](file:///Users/saptarshiupadhyay/Desktop/HomeQuest/controllers/booking.js), we calculate the cryptographic signature using the node `crypto` package:
+`controllers/booking.js` checks three things before confirming, using `services/razorpay.js` for the signature:
 ```javascript
-const expectedSignature = crypto
-    .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-    .update(razorpay_order_id + "|" + razorpay_payment_id)
-    .digest("hex");
-
-const isAuthentic = expectedSignature === razorpay_signature;
+booking.user.equals(req.user._id)                    // it is your booking
+booking.razorpayOrderId === razorpay_order_id        // the order is this booking's
+isValidSignature(`${orderId}|${paymentId}`, signature, secret) // HMAC-SHA256, constant-time
 ```
-> **Why is this critical?** Without this verification step, a malicious user could spoof network requests or modify client-side scripts to send dummy success calls to the backend, booking accommodations without transferring money.
+> **Why the second check matters:** a signature only proves that *some* order was paid. Without it, one cheap payment could be replayed to confirm an expensive booking. An earlier version of this project had exactly that bug.
+
+The webhook verifies its HMAC over the **raw** request body, so its route is registered before the body parsers.
 
 ---
 
 ## 🗺️ 4. Interactive Maps & Mapbox Tilequery
 
-1. **Geocoding**: During listing creation in [controllers/listing.js](file:///Users/saptarshiupadhyay/Desktop/HomeQuest/controllers/listing.js), the location string is converted to coordinate objects `[Longitude, Latitude]` using Mapbox Geocoding API:
-   ```javascript
-   const response = await geocodingClient.forwardGeocode({
-       query: req.body.listing.location,
-       limit: 1
-   }).send();
-   listing.geometry = response.body.features[0].geometry; // GeoJSON format
-   ```
-2. **Attraction Finder (Tilequery API)**: On the listing details page, we call Mapbox's Tilequery API from the client script ([public/js/map.js](file:///Users/saptarshiupadhyay/Desktop/HomeQuest/public/js/map.js)) using the listing coordinates to look up Points of Interest (POIs) in a **3km radius**:
+1. **Geocoding**: On create, and on edit when the location changes, `services/geocoder.js` converts "location, country" to `[longitude, latitude]` with a 4-second timeout. The same function powers "near a place" search, which runs `$geoNear` on a `2dsphere` index.
+2. **Attraction Finder (Tilequery API)**: On the listing details page, we call Mapbox's Tilequery API from the client script in `views/listings/show.ejs` using the listing coordinates to look up Points of Interest (POIs) in a **3km radius**:
    ```javascript
    const response = await fetch(`https://api.mapbox.com/v4/mapbox.mapbox-streets-v8/tilequery/${coords[0]},${coords[1]}.json?radius=3000&layers=poi_label&access_token=${token}&limit=10`);
    ```
@@ -137,28 +132,14 @@ const isAuthentic = expectedSignature === razorpay_signature;
 
 ---
 
-## 📅 5. Dynamic Dates & Blocked Calendars
+## 📅 5. Availability & Double-Booking Prevention
 
-1. **Availability Validation**: When displaying a listing's detail page, we load all active paid bookings for the current listing, convert them to ISO format strings, and send them to the client.
-2. **Flatpickr integration**: In EJS template pages, the calendar plugin is instantiated with:
-   ```javascript
-   flatpickr("#dateRangePicker", {
-       mode: "range",
-       minDate: "today",
-       disable: bookedRanges // [ {from: '2026-07-30', to: '2026-08-02'} ]
-   });
-   ```
-3. **Double Booking Prevention**: Even if a user bypasses the UI calendar block, the backend double checks dates on creation inside [controllers/booking.js](file:///Users/saptarshiupadhyay/Desktop/HomeQuest/controllers/booking.js) by querying MongoDB for overlapping date ranges:
-   ```javascript
-   const overlap = await Booking.findOne({
-       listing: id,
-       paymentStatus: "paid",
-       $or: [
-           { checkIn: { $lte: checkOutDate }, checkOut: { $gte: checkInDate } }
-       ]
-   });
-   if (overlap) throw new Error("Dates already booked!");
-   ```
+1. **Calendar (convenience only)**: Flatpickr disables paid nights and other guests' live holds.
+2. **Guarantee**: `BookedNight` holds one document per night, with a **unique index on `(listing, night)`**. The database rejects the second booking even if both requests arrive together.
+3. **Why not "check, then insert" in a transaction?** Two transactions can both see no overlap and insert two *different* documents without any write conflict (write skew). A unique index turns the conflict into one the database can detect.
+4. **Holds**: nights are claimed for 15 minutes before payment. The TTL monitor only runs about once a minute, so lapsed holds are also cleared before a new claim.
+5. **Idempotency**: the browser redirect and the Razorpay webhook both call `confirmPayment`. Conditional status updates mean one of them wins; the receipt is sent and any refund issued once.
+6. **Trade-off**: one document per night costs more writes than one range document, bounded by the 90-night limit.
 
 ---
 
@@ -206,16 +187,41 @@ To deliver receipts instantly without consuming disk storage or risking file cle
 
 ---
 
+## 🤖 8. AI Search
+
+1. The guest's sentence, and nothing else, goes to Gemini with a JSON schema for the answer.
+2. The answer is untrusted: it goes through the same `parseFilters()` as the search form.
+3. The result is a normal URL with visible, editable filters. Requirements it cannot express (dates, pets) are listed back to the guest.
+4. Timeout, refusal or bad JSON falls back to keyword search; without a key every query is a keyword search.
+   There is one search box: the browser sends only sentence-like queries to the AI route, which also saves quota.
+5. Quote an accuracy figure only from your own `npm run eval:ai` run.
+
+### The other AI features
+| Feature | What to say about the design |
+| :--- | :--- |
+| Description writer | Gets only the form fields and is told not to invent anything. The host reads the draft and saves it. |
+| Ask about this stay | Answers from one listing's details, or says they do not cover the question. |
+| Content check | Fails open: a model outage never stops people posting, so some bad text can get through then. |
+| Photo check | The server downloads the photos, only from two known image hosts (this prevents server-side request forgery), and sends them to a vision model. Amenities are limited to the site's fixed list. |
+| Review summary | Cached on the listing and regenerated only when the reviews change, which limits cost. |
+
+The free tier is often busy, so each call has a time limit and falls back to another model, then to the non-AI behaviour.
+
+Every answer has a fixed JSON shape, is validated again on the server, and is shown as plain text. Automated tests replace the model call, so they check this handling, not how good the answers are.
+
+---
+
 ## 💬 Top Technical Interview Questions & Answers
 
 ### 🙋 Q1: Why did you choose session-based cookie authentication instead of JWT (JSON Web Tokens)?
 > **Answer**: Session authentication is ideal for monolithic applications (MVC pattern) where the server and client reside in the same domain. Sessions support **stateful storage** on the backend, allowing us to easily revoke user access or force-log out users when profiles are compromised (by deleting sessions in the `MongoStore`). JWTs, by contrast, are stateless and harder to invalidate before expiry unless you build complex blacklisting schemes, making sessions safer for applications that do not require multi-domain API sharing.
 
 ### 🙋 Q2: How did you protect your database against SQL/NoSQL Injection?
-> **Answer**: 
-> 1. We use **Mongoose schemas**. Since parameters are explicitly cast to schema structures (e.g. `ObjectId` or `Number`), string queries like `$gt: ""` injected via POST fields are filtered or rejected.
-> 2. We use Joi Schema validation to explicitly parse the shapes of request bodies before passing variables to DB queries.
-> 3. Express urlencoded parsing is configured securely to avoid query-string pollution.
+> **Answer**:
+> 1. Search input is parsed into a fixed set of typed fields. Keywords are reduced to letters and digits before becoming a prefix regex, so user text cannot act as a pattern.
+> 2. Joi validates listing and review bodies.
+> 3. Mongoose casts values to schema types.
+> 4. The AI model never writes queries; its output is validated like any form input.
 
 ### 🙋 Q3: What is the benefit of generating the PDF invoice in-memory (using Buffers) rather than writing a file to disk first?
 > **Answer**: Creating files on disk creates two major issues:
@@ -223,15 +229,18 @@ To deliver receipts instantly without consuming disk storage or risking file cle
 > * **Disk Leaks & Maintenance**: Temporary files accumulate over time and fill up storage unless a background cron job runs to clean them up. By compiling the PDF to a RAM buffer and sending it directly to Nodemailer as an attachment stream, the file is automatically garbage collected from memory after delivery, optimizing resource usage.
 
 ### 🙋 Q4: How would you handle a race condition where two users attempt to book the exact same dates simultaneously?
-> **Answer**: 
-> 1. At the database level, we can implement **transactions** using MongoDB sessions to ensure checks and updates run atomically.
-> 2. Alternatively, we can use a **unique compound index** or a lock key (e.g. Redis locks) matching `listingId` and `bookingDate`.
-> 3. In our code, we verify dates overlap *twice*: first before requesting a Razorpay order, and second inside a transaction when the payment signature is confirmed, immediately rolling back if another booking marked the slot as "paid".
+> **Answer**: Each night is its own document with a unique index on `(listing, night)`. Both requests try to insert; one gets a duplicate-key error, releases anything it claimed and is told the dates are taken. `tests/booking.test.js` sends six simultaneous requests and checks that exactly one wins.
 
 ### 🙋 Q5: If this application scales to 100k daily active users, where will the bottleneck be, and how would you fix it?
 > **Answer**: 
-> * **The Bottleneck**: The primary bottleneck will be **database queries** (fetching listings, validating overlapping bookings on every view) and **session store operations** hitting MongoDB.
+> * **The Bottleneck**: The likely bottlenecks are **database queries** and external geocoding calls and **session store operations** hitting MongoDB.
 > * **The Solution**: 
 >   1. **Caching**: Implement a **Redis** caching layer to cache listing details, POIs, and weather details.
->   2. **Database Optimization**: Add compound database indexes on `[listing, checkIn, checkOut]` to speed up overlapping booking queries.
+>   2. **Database Optimization**: Indexes already cover search, distance and availability; next would be Atlas Search for typo tolerance and cursor-based pagination instead of skip.
 >   3. **Stateless Scale**: Shift session storage from MongoDB to Redis, or transition to JWT-based authentication so Express nodes can run completely statelessly behind an NGINX load balancer.
+
+### 🙋 Q6: Why not let the language model write the MongoDB query?
+> **Answer**: A sentence from a stranger would then control what the database runs. A fixed set of fields limits the worst case to a wrong filter, which the guest can see and change.
+
+### 🙋 Q7: How is occupancy calculated?
+> **Answer**: Paid nights divided by nights that were for sale, so nights the host blocked are left out. Earnings exclude GST, which is not the host's money.

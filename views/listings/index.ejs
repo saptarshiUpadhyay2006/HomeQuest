@@ -38,6 +38,7 @@
                 padding-bottom: 0.2rem;
                 flex: 1;
                 min-width: 0;
+                mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
             }
 
             #filters-container::-webkit-scrollbar {
@@ -49,6 +50,7 @@
                 flex-wrap: nowrap;
                 align-items: center;
                 gap: 0.5rem;
+                padding-right: 2rem;
             }
 
             .filter-link {
@@ -104,31 +106,6 @@
                 color: var(--text-color);
             }
 
-            .tax-toggle {
-                border: 2px solid var(--border-color);
-                background-color: var(--card-bg);
-                color: var(--text-color);
-                border-radius: 1.2rem;
-                height: 3.5rem;
-                padding: 0 1.5rem;
-                display: flex;
-                align-items: center;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-                transition: all 0.3s ease;
-            }
-
-            .tax-toggle:hover {
-                border-color: #e34949;
-                box-shadow: 0 6px 15px rgba(227, 73, 73, 0.15);
-            }
-
-            @media (max-width: 576px) {
-                .tax-toggle {
-                    width: 100%;
-                    justify-content: center;
-                }
-            }
-
             .listing-card {
                 border: none !important;
                 background: var(--card-bg);
@@ -139,13 +116,13 @@
             }
 
             .listing-card:hover {
-                transform: translateY(-10px);
+                transform: translateY(-6px);
                 box-shadow: 0 20px 40px rgba(227, 73, 73, 0.15);
             }
 
             .card-img-container {
                 position: relative;
-                padding-bottom: 100%;
+                padding-bottom: 75%;
                 height: 0;
                 overflow: hidden;
             }
@@ -210,14 +187,6 @@
                 color: #e34949;
             }
 
-            .tax-info {
-                font-size: 0.8rem;
-                color: #00a699;
-                font-weight: 600;
-                display: none;
-            }
-
-            /* Split Map View Styles */
             .explore-main-layout {
                 display: flex;
                 gap: 1.5rem;
@@ -241,7 +210,7 @@
                 box-shadow: 0 10px 30px rgba(0,0,0,0.08);
                 border: 4px solid var(--card-bg);
                 transition: all 0.3s ease;
-                background-color: #eee;
+                background-color: var(--soft-bg);
             }
 
             #explore-map {
@@ -249,7 +218,6 @@
                 height: 100%;
             }
 
-            /* Custom Price Marker Styles */
             .price-marker {
                 background-color: var(--card-bg);
                 color: var(--text-color);
@@ -283,28 +251,12 @@
                 border-color: #e34949;
             }
 
-            /* Mapbox Popup Customize */
-            .mapboxgl-popup-content {
-                background: var(--card-bg) !important;
-                color: var(--text-color) !important;
-                border-radius: 1rem !important;
-                padding: 10px !important;
-                box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
-                border: 1px solid var(--border-color);
-            }
-
-            .mapboxgl-popup-anchor-top .mapboxgl-popup-tip { border-bottom-color: var(--card-bg) !important; }
-            .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip { border-top-color: var(--card-bg) !important; }
-            .mapboxgl-popup-anchor-left .mapboxgl-popup-tip { border-right-color: var(--card-bg) !important; }
-            .mapboxgl-popup-anchor-right .mapboxgl-popup-tip { border-left-color: var(--card-bg) !important; }
-
-            /* Floating Toggle Button for both Mobile and Desktop */
             .map-toggle-btn {
                 position: fixed;
                 bottom: 2.5rem;
                 left: 50%;
                 transform: translateX(-50%);
-                z-index: 999;
+                z-index: 99; /* above the map pane (98), below the filter bar (100) */
                 background-color: #222;
                 color: white;
                 border: none;
@@ -328,7 +280,7 @@
                 .explore-map-pane {
                     display: none;
                     width: 100%;
-                    height: calc(100vh - 14rem);
+                    height: auto; /* fill from top to bottom */
                     position: fixed;
                     top: 8rem;
                     left: 0;
@@ -347,7 +299,8 @@
                     display: block;
                 }
             }
-        </style>
+            [data-theme="dark"] .map-toggle-btn { background-color: var(--card-bg); border: 1px solid var(--brand); }
+    </style>
 
         <div id="filters-wrapper">
             <div id="filters-container">
@@ -360,11 +313,7 @@
                         icon: "fa-landmark-dome" }, { name: "Cruise" , icon: "fa-ship" } ]; %>
 
                         <% for(let cat of categories) { %>
-                            <% let catQuery=`?category=${encodeURIComponent(cat.name)}`; if (typeof searchQuery
-                                !=='undefined' && searchQuery) catQuery +=`&q=${encodeURIComponent(searchQuery)}`; if
-                                (typeof minPrice !=='undefined' && minPrice) catQuery +=`&minPrice=${minPrice}`; if
-                                (typeof maxPrice !=='undefined' && maxPrice) catQuery +=`&maxPrice=${maxPrice}`; %>
-                                <a href="/listings<%= catQuery %>" class="filter-link">
+                            <a href="<%= listingsUrl(filters, { category: cat.name }) %>" class="filter-link">
                                     <div
                                         class="filter <%= typeof activeCategory !== 'undefined' && activeCategory === cat.name ? 'active' : '' %>">
                                         <div><i
@@ -383,46 +332,92 @@
                 <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center"
                     style="border-radius: 1rem; height: 3.25rem; background-color: var(--card-bg); color: var(--text-color); border-color: var(--border-color);"
                     type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                    <i class="fa-solid fa-filter me-2"></i> Price
+                    <i class="fa-solid fa-filter me-2"></i> Filters
                 </button>
-                <div class="dropdown-menu p-3 shadow-lg" style="width: 250px; border-radius: 1rem;">
+                <div class="dropdown-menu p-3 shadow-lg" style="width: 290px; max-height: 70vh; overflow-y: auto; border-radius: 1rem;">
                     <form action="/listings" method="GET">
-                        <% if (typeof searchQuery !=='undefined' && searchQuery) { %>
-                            <input type="hidden" name="q" value="<%= searchQuery %>">
-                            <% } %>
-                                <% if (typeof activeCategory !=='undefined' && activeCategory) { %>
-                                    <input type="hidden" name="category" value="<%= activeCategory %>">
-                                    <% } %>
-                                        <div class="mb-3">
-                                            <label class="form-label" style="font-size: 0.9rem; font-weight: 600;">Min
-                                                Price (₹)</label>
-                                            <input type="number" name="minPrice" class="form-control form-control-sm"
-                                                placeholder="e.g. 1000"
-                                                value="<%= typeof minPrice !== 'undefined' ? minPrice : '' %>">
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label" style="font-size: 0.9rem; font-weight: 600;">Max
-                                                Price (₹)</label>
-                                            <input type="number" name="maxPrice" class="form-control form-control-sm"
-                                                placeholder="e.g. 50000"
-                                                value="<%= typeof maxPrice !== 'undefined' ? maxPrice : '' %>">
-                                        </div>
-                                        <button type="submit" class="btn btn-dark w-100"
-                                            style="border-radius: 0.5rem; font-weight: 600;">Apply Filter</button>
+                        <% if (searchQuery) { %><input type="hidden" name="q" value="<%= searchQuery %>"><% } %>
+                        <% if (activeCategory) { %><input type="hidden" name="category" value="<%= activeCategory %>"><% } %>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="minPrice">Min ₹/night</label>
+                                <input type="number" min="0" id="minPrice" name="minPrice" class="form-control form-control-sm" placeholder="1000" value="<%= minPrice %>">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="maxPrice">Max ₹/night</label>
+                                <input type="number" min="0" id="maxPrice" name="maxPrice" class="form-control form-control-sm" placeholder="50000" value="<%= maxPrice %>">
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-n2 mb-3">Weekday price including taxes.</p>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="guests">Guests</label>
+                                <input type="number" min="1" max="30" id="guests" name="guests" class="form-control form-control-sm" value="<%= filters.guests ?? '' %>">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="bedrooms">Bedrooms</label>
+                                <input type="number" min="1" max="20" id="bedrooms" name="bedrooms" class="form-control form-control-sm" value="<%= filters.bedrooms ?? '' %>">
+                            </div>
+                        </div>
+                        <fieldset class="mb-3">
+                            <legend class="form-label small fw-semibold fs-6">Amenities</legend>
+                            <div class="row g-1">
+                                <% for (const amenity of AMENITIES) { %>
+                                    <div class="col-6 form-check small ps-4">
+                                        <input class="form-check-input" type="checkbox" name="amenities" value="<%= amenity %>" id="f-<%= amenity %>" <%= filters.amenities.includes(amenity) ? "checked" : "" %>>
+                                        <label class="form-check-label" for="f-<%= amenity %>"><%= amenity %></label>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </fieldset>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="near">Near a place</label>
+                            <input type="text" id="near" name="near" maxlength="100" class="form-control form-control-sm" placeholder="e.g. Indiranagar, Bengaluru" value="<%= filters.near %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="radius">Within (km)</label>
+                            <input type="number" min="1" max="500" id="radius" name="radius" class="form-control form-control-sm" value="<%= filters.radius %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="sort">Sort by</label>
+                            <select id="sort" name="sort" class="form-select form-select-sm">
+                                <option value="">Default (nearest first when searching near a place)</option>
+                                <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: low to high</option>
+                                <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: high to low</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-brand w-100">Apply Filters</button>
+                        <a href="/listings" class="btn btn-link btn-sm w-100 mt-1">Clear all</a>
                     </form>
                 </div>
             </div>
 
-            <div class="tax-toggle">
-                <div class="form-check-reverse form-switch">
-                    <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
-                    <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
-                </div>
-            </div>
         </div>
 
+        <% const active = [
+            filters.q && `“${filters.q}”`,
+            filters.category,
+            filters.minPrice !== null && `from ₹${filters.minPrice.toLocaleString("en-IN")}`,
+            filters.maxPrice !== null && `up to ₹${filters.maxPrice.toLocaleString("en-IN")}`,
+            filters.guests && `${filters.guests}+ guests`,
+            filters.bedrooms && `${filters.bedrooms}+ bedrooms`,
+            ...filters.amenities
+        ].filter(Boolean); %>
+        <% if (active.length) { %>
+            <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+                <% for (const label of active) { %><span class="badge rounded-pill text-bg-secondary"><%= label %></span><% } %>
+                <a href="/listings" class="small">Clear all</a>
+            </div>
+        <% } %>
+
+        <% if (notice) { %>
+            <div class="alert alert-warning mt-3" role="status"><%= notice %></div>
+        <% } %>
+        <p class="text-muted small mt-3 mb-0">
+            <%= total %> <%= total === 1 ? 'stay' : 'stays' %><% if (nearName) { %> within <%= filters.radius %> km of <%= nearName %><% } %>
+        </p>
+
         <div class="explore-main-layout">
-            <!-- Listings Grid side -->
             <div class="explore-listings-pane">
                 <div class="row row-cols-xxl-4 row-cols-xl-3 row-cols-md-2 row-cols-1 g-4 mt-2">
                     <% for(let listing of allListings){ %>
@@ -447,15 +442,20 @@
                                         <p class="card-text text-muted mb-2 text-truncate" style="font-size: 0.95rem;">
                                             <%= listing.title %>
                                         </p>
+                                        <% if (listing.distanceMeters != null) { %>
+                                            <p class="card-text small text-muted mb-1"><i class="fa-solid fa-location-arrow me-1"></i><%= (listing.distanceMeters / 1000).toFixed(1) %> km away</p>
+                                        <% } %>
+                                        <% if (listing.maxGuests) { %>
+                                            <p class="card-text small text-muted mb-1">Up to <%= listing.maxGuests %> guests<% if (listing.bedrooms != null) { %> · <%= listing.bedrooms === 0 ? "studio" : listing.bedrooms + (listing.bedrooms === 1 ? " bedroom" : " bedrooms") %><% } %></p>
+                                        <% } %>
                                         <p class="card-text">
                                             <% if (listing.price !=null) { %>
-                                                <span class="price-tag">&#8377;<%= listing.price.toLocaleString("en-IN") %>
-                                                        </span>
+                                                <span class="price-tag">&#8377;<%= tax.withTax(listing.price, listing.country).toLocaleString("en-IN") %></span>
                                                 <span class="text-muted" style="font-weight: 500;">/ night</span>
-                                                <span class="tax-info ms-1">+18% GST</span>
-                                                <% } else { %>
-                                                    <span class="text-muted">Price not available</span>
-                                                    <% } %>
+                                                <span class="text-muted small ms-1"><%= tax.gstRate(listing.price, listing.country) ? "incl. GST" : "before local taxes" %></span>
+                                            <% } else { %>
+                                                <span class="text-muted">Price not available</span>
+                                            <% } %>
                                         </p>
                                     </div>
                                 </div>
@@ -464,54 +464,46 @@
                         <% } %>
                 </div>
                 <% if (allListings.length===0) { %>
-                    <p class="mt-3">No results found<% if (searchQuery) { %> for "<%= searchQuery %>"<% } %>.</p>
+                    <p class="mt-3">No results found<% if (searchQuery) { %> for "<%= searchQuery %>"<% } %>. <a href="/listings">Clear filters</a></p>
+                <% } %>
+                <% if (totalPages > 1) { %>
+                    <nav class="d-flex justify-content-center align-items-center gap-3 mt-4 mb-5 pb-4" aria-label="Result pages">
+                        <% if (filters.page > 1) { %>
+                            <a class="btn btn-outline-secondary btn-sm" href="<%= listingsUrl(filters, { page: filters.page - 1 }) %>">Previous</a>
+                        <% } %>
+                        <span class="small text-muted">Page <%= filters.page %> of <%= totalPages %></span>
+                        <% if (filters.page < totalPages) { %>
+                            <a class="btn btn-outline-secondary btn-sm" href="<%= listingsUrl(filters, { page: filters.page + 1 }) %>">Next</a>
+                        <% } %>
+                    </nav>
                 <% } %>
             </div>
 
-            <!-- Map side -->
             <div class="explore-map-pane">
                 <div id="explore-map"></div>
             </div>
         </div>
 
-        <!-- Floating Mobile Toggle Button -->
         <button class="map-toggle-btn" id="map-toggle-btn">
             <i class="fa-solid fa-map"></i> Show Map
         </button>
 
     </body>
-    <!-- Pass Listings Data to Client -->
     <script id="listings-json" type="application/json">
-        <%- JSON.stringify(allListings) %>
+        <%- safeJson(allListings.map(l => ({ ...l, price: l.price == null ? 0 : tax.withTax(l.price, l.country) }))) %>
     </script>
     <script>
         const mapToken = "<%= process.env.MAP_TOKEN %>";
     </script>
 
     <script>
-        // Tax switch toggle
-        let taxSwitch = document.getElementById("switchCheckDefault");
-        taxSwitch.addEventListener("click", () => {
-            let taxInfo = document.getElementsByClassName("tax-info");
-            for (info of taxInfo) {
-                if (info.style.display != "inline") {
-                    info.style.display = "inline";
-                } else {
-                    info.style.display = "none";
-                }
-            }
-        });
-
-        // Initialize Mapbox split screen map
         document.addEventListener("DOMContentLoaded", () => {
             const listings = JSON.parse(document.getElementById("listings-json").textContent);
             
-            // Toggle Pane on Mobile and Desktop
             const toggleBtn = document.getElementById("map-toggle-btn");
             const listingsPane = document.querySelector(".explore-listings-pane");
             const mapPane = document.querySelector(".explore-map-pane");
 
-            // Set initial button text state (Map is hidden by default on load)
             toggleBtn.innerHTML = '<i class="fa-solid fa-map"></i> Show Map';
 
             if (toggleBtn) {
@@ -526,22 +518,20 @@
                         } else {
                             mapPane.classList.add("show-pane");
                             listingsPane.classList.add("hide-pane");
+                            window.scrollTo(0, 0);
                             toggleBtn.innerHTML = '<i class="fa-solid fa-list"></i> Show List';
                             if (window.mapInstance) {
                                 window.mapInstance.resize();
                             }
                         }
                     } else {
-                        // Desktop Toggle Logic
                         const isMapHidden = window.getComputedStyle(mapPane).display === "none";
                         if (isMapHidden) {
                             mapPane.style.display = "block";
-                            // Reset grid layout back to split-screen 3 cols (xxl) and 2 cols (xl)
                             listingsPane.querySelector('.row').className = "row row-cols-xxl-3 row-cols-xl-2 row-cols-md-2 row-cols-1 g-4 mt-2";
                             toggleBtn.innerHTML = '<i class="fa-solid fa-map"></i> Hide Map';
                             if (window.mapInstance) {
                                 window.mapInstance.resize();
-                                // Re-fit bounds to make sure map fits all markers correctly
                                 const validListings = listings.filter(l => l.geometry && l.geometry.coordinates && l.geometry.coordinates.length === 2);
                                 if (validListings.length > 0) {
                                     const bounds = new mapboxgl.LngLatBounds();
@@ -551,7 +541,6 @@
                             }
                         } else {
                             mapPane.style.display = "none";
-                            // Expand grid layout to 4 cols when map is hidden
                             listingsPane.querySelector('.row').className = "row row-cols-xxl-4 row-cols-xl-3 row-cols-md-2 row-cols-1 g-4 mt-2";
                             toggleBtn.innerHTML = '<i class="fa-solid fa-map"></i> Show Map';
                         }
@@ -559,7 +548,6 @@
                 });
             }
 
-            // Filter out listings without valid geometry coordinates
             const validListings = listings.filter(l => l.geometry && l.geometry.coordinates && l.geometry.coordinates.length === 2);
 
             mapboxgl.accessToken = mapToken;
@@ -573,7 +561,6 @@
 
             window.mapInstance = map;
 
-            // Fit map bounds to contain all valid listings
             if (validListings.length > 0) {
                 const bounds = new mapboxgl.LngLatBounds();
                 validListings.forEach(listing => {
@@ -582,14 +569,12 @@
                 map.fitBounds(bounds, {
                     padding: 60,
                     maxZoom: 14,
-                    duration: 1500 // smooth transition on load
+                    duration: 1500
                 });
             }
 
-            // Add navigation controls
             map.addControl(new mapboxgl.NavigationControl(), 'bottom-right');
 
-            // Adjust map style dynamically for dark theme
             const applyMapTheme = () => {
                 const currentTheme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('theme') || 'light';
                 if (currentTheme === 'dark') {
@@ -599,10 +584,8 @@
                 }
             };
 
-            // Set initial theme
             applyMapTheme();
 
-            // Listen for theme switch events
             const themeCheckbox = document.getElementById('checkbox');
             if (themeCheckbox) {
                 themeCheckbox.addEventListener('change', (e) => {
@@ -614,27 +597,24 @@
                 });
             }
 
-            // Loop and add price markers
             const markers = {};
             validListings.forEach(listing => {
                 const el = document.createElement('div');
                 el.className = 'price-marker';
                 el.innerHTML = `₹${listing.price.toLocaleString("en-IN")}`;
 
-                // Create popup
                 const popup = new mapboxgl.Popup({ offset: 25 })
                     .setHTML(`
                         <a href="/listings/${listing._id}" style="text-decoration: none; color: inherit;">
                             <div class="popup-card" style="width: 180px; font-family: 'Outfit', sans-serif;">
-                                <img src="${listing.images && listing.images.length > 0 ? listing.images[0].url : '/images/placeholder.jpg'}" 
+                                <img src="${escapeHtml(listing.images && listing.images.length > 0 ? listing.images[0].url : '/images/placeholder.jpg')}"
                                      style="width: 100%; height: 100px; object-fit: cover; border-radius: 8px; margin-bottom: 6px;">
-                                <div style="font-weight: 800; font-size: 0.85rem; line-height: 1.2; margin-bottom: 3px; color: var(--text-color);">${listing.location}, ${listing.country}</div>
+                                <div style="font-weight: 800; font-size: 0.85rem; line-height: 1.2; margin-bottom: 3px; color: var(--text-color);">${escapeHtml(listing.location)}, ${escapeHtml(listing.country)}</div>
                                 <div style="font-weight: 800; color: #e34949; font-size: 0.85rem;">₹${listing.price.toLocaleString("en-IN")}<span style="font-weight: 500; font-size: 0.75rem; color: #777;"> / night</span></div>
                             </div>
                         </a>
                     `);
 
-                // Add active state styles
                 popup.on('open', () => {
                     el.classList.add('active-marker');
                 });
@@ -650,7 +630,6 @@
                 markers[listing._id] = { marker: markerInstance, element: el, popup: popup };
             });
 
-            // Bind card hover event listeners for panning and highlight effects
             document.querySelectorAll(".listing-link").forEach(card => {
                 const listingId = card.getAttribute("data-id");
                 

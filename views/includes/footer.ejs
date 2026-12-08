@@ -1,18 +1,59 @@
-<footer>
+<footer class="site-footer">
     <div class="container">
-        <div class="f-info">
-            <div class="f-info-socials">
-                <i class="fa-brands fa-square-facebook"></i>
-                <i class="fa-brands fa-square-instagram"></i>
-                <i class="fa-brands fa-linkedin"></i>
-                <i class="fa-brands fa-twitter"></i>
+        <div class="footer-grid">
+            <div class="footer-about">
+                <a class="footer-brand" href="/listings">
+                    <i class="fa-regular fa-compass"></i>
+                    <span>HomeQuest</span>
+                </a>
+                <p>Find a place to stay, book it for your dates, or list your own home.</p>
             </div>
-            <div class="f-info-brand"> &copy; HomeQuest Private Limited</div>
-            <div class="f-info-links">
+
+            <nav aria-label="Explore">
+                <h2>Explore</h2>
+                <a href="/listings">All stays</a>
+                <a href="/listings?category=Mountains">Mountains</a>
+                <a href="/listings?category=Amazing%20pools">Amazing pools</a>
+                <a href="/listings?category=Iconic%20Cities">Iconic cities</a>
+            </nav>
+
+            <nav aria-label="Hosting and trips">
+                <h2>Your account</h2>
+                <a href="/listings/new">Add your home</a>
+                <a href="/listings/dashboard">Host dashboard</a>
+                <a href="/bookings">My bookings</a>
+            </nav>
+
+            <nav aria-label="Information">
+                <h2>Information</h2>
+                <a href="/about">About</a>
                 <a href="/privacy">Privacy</a>
                 <a href="/terms">Terms</a>
-                <a href="/about">About</a>
+            </nav>
+        </div>
+
+        <div class="footer-bottom">
+            <div>
+                <p>Designed and built by <strong>Saptarshi Upadhyay</strong></p>
+                <p>&copy; <%= new Date().getFullYear() %> HomeQuest</p>
             </div>
+            <ul class="footer-socials">
+                <li>
+                    <a href="https://github.com/saptarshiUpadhyay2006" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+                        <i class="fa-brands fa-github"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="https://www.linkedin.com/in/saptarshi-upadhyay/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="https://upadhyaysaptarshi.xyz" target="_blank" rel="noopener" aria-label="Portfolio website" title="Portfolio">
+                        <i class="fa-solid fa-globe"></i>
+                    </a>
+                </li>
+            </ul>
         </div>
     </div>
 </footer>

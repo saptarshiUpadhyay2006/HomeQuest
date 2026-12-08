@@ -4,12 +4,12 @@ const Schema = mongoose.Schema;
 const bookingSchema = new Schema({
     listing: {
         type: Schema.Types.ObjectId,
-        ref: "listing", // 'listing' is the model name in models/listing.js
+        ref: "listing",
         required: true
     },
     user: {
         type: Schema.Types.ObjectId,
-        ref: "User", // 'User' is the model name in models/user.js
+        ref: "User",
         required: true
     },
     checkIn: {
@@ -24,6 +24,8 @@ const bookingSchema = new Schema({
         type: Number,
         required: true
     },
+    taxAmount: Number,
+    guests: Number,
     paymentStatus: {
         type: String,
         enum: ["pending", "paid", "failed", "cancelled"],
@@ -35,10 +37,20 @@ const bookingSchema = new Schema({
     razorpayPaymentId: {
         type: String
     },
+    expiresAt: Date,
+    refundStatus: {
+        type: String,
+        enum: ["processing", "processed", "failed"]
+    },
+    refundId: String,
     createdAt: {
         type: Date,
         default: Date.now
     }
 });
+
+bookingSchema.index({ listing: 1, paymentStatus: 1, checkOut: 1 });
+bookingSchema.index({ user: 1, createdAt: -1 });
+bookingSchema.index({ razorpayOrderId: 1 });
 
 module.exports = mongoose.model("Booking", bookingSchema);

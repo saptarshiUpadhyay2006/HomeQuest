@@ -1,67 +1,55 @@
-# 🏡 HomeQuest - Luxury Living, Everywhere
+# HomeQuest
 
-HomeQuest is a feature-rich, full-stack vacation rental web application inspired by Airbnb, designed to help users list, discover, and book unique stays around the world.
+An Airbnb-style rental site built with Node, Express, MongoDB and EJS. Hosts list places, guests search, book and pay (Razorpay test mode), and review after their stay. It is my college major project.
 
-This project focuses on premium design aesthetics, clean MVC architecture, robust security, and advanced integrations including interactive mapping, geocoding, weather forecasts, live e-commerce transactions, automated PDF invoicing, and real-time host notifications.
+## What it does
 
----
+- **Search** by place, category, price, guests, bedrooms and amenities, or within a radius of a landmark. One search box: a place name is searched as typed, while something like "2 bedrooms in Goa with a pool under 8000" is turned into filters by Gemini.
+- **Booking** with a date picker, weekday/weekend rates and GST for Indian listings. A unique index on (listing, night) stops two people booking the same night, and unpaid dates are held for 15 minutes.
+- **Payments** through Razorpay with signature verification, a webhook, and refunds on cancellation. Receipts are generated as PDFs and emailed.
+- **Host dashboard** with earnings, occupancy, a 30-day calendar and date blocking.
+- **Reviews** only from guests who completed a stay.
+- **Maps** with nearby places (Mapbox) and current weather (Open-Meteo).
+- **Accounts** with password or Google sign-in, wishlists and profiles.
+- Light and dark themes, and layouts for phone, tablet and desktop.
 
-## Key Features
+With a Gemini key there are also: a description draft for hosts, amenity suggestions from photos, questions about a listing, a review summary, and a check on new listings and reviews for abuse or off-site payment requests. Without a key these are hidden and everything else works.
 
-*   **Interactive Maps & Attractions**: Auto-geocoding of properties on Mapbox GL JS with location boundaries and a **Tilequery Attraction Finder** to locate hotspots in a 3km radius.
-*   **Razorpay Checkout**: Fully functional payment gateway with SHA-256 cryptographic signature verification.
-*   **Smart Calendar & Bookings**: Integrated date pickers checking booking schedules to block booked ranges and prevent double bookings.
-*   **Dynamic Pricing Engine**: Nightly pricing calculations featuring automatic premiums for weekend stays (Friday & Saturday nights).
-*   **Automated PDF Receipts**: In-memory generation of official PDF invoices via PDFKit sent instantly to guests.
-*   **Nodemailer Notifications**: Automated receipt deliveries and direct host inquiries via SMTP mail channels.
-*   **Real-time Weather Widget**: Live weather telemetry fetched dynamically using the Open-Meteo API.
-*   **Unified Auth System**: Secure passport logins, Google OAuth 2.0 integrations, and a defensive Google mock callback developer mode.
-*   **User Profiles & Wishlists**: Personalized profile centers containing profile picture updates, wishlists, and host booking records.
-*   **Responsive Dark Mode**: Persistent theme settings via local storage and CSS custom variables.
+## Stack
 
----
+Node.js, Express 5, MongoDB with Mongoose, EJS, Bootstrap 5, Passport, Cloudinary, Razorpay, Mapbox, Nodemailer, PDFKit, Gemini (REST).
 
-## Detailed Technical Documentation
+## Running it
 
-We have compiled a top-to-bottom technical architecture documentation detailing schemas, API endpoints, lifecycle events, and step-by-step installation guides:
-
-👉 **[Read the Full Technical Architecture Guide (Project_Doc.md)](Project_Doc.md)**
-
----
-
-## Tech Stack & Dependencies
-
-*   **Core**: Node.js, Express.js
-*   **Database**: MongoDB, Mongoose ODM
-*   **Templating**: EJS, ejs-mate
-*   **Styling**: Bootstrap 5.3, custom Vanilla CSS variables (for themes)
-*   **Auth**: Passport.js (Local, Google OAuth 2.0)
-*   **Media**: Cloudinary, Multer
-*   **APIs**: Mapbox GL JS, Razorpay API, Open-Meteo, Nodemailer (Gmail SMTP)
-
----
-
-## Quick Start
-
-### 1. Install dependencies
 ```bash
 npm install
+npm run dev        # http://localhost:8080
 ```
 
-### 2. Configure environment variables
-Create a `.env` file in the root directory and copy the values listed in the environment section of [Project_Doc.md](Project_Doc.md).
+Create a `.env` file first. The variables are listed in [Project_Doc.md](Project_Doc.md#6-environment-configuration).
 
-### 3. Seed database
+- `GEMINI_API_KEY` (optional, from Google AI Studio) turns on the AI features. The free tier is rate limited and sometimes busy, and Google may use what is sent to improve its products.
+- `RAZORPAY_WEBHOOK_SECRET` (optional): add a `payment.captured` webhook in Razorpay pointing to `https://<your-host>/webhooks/razorpay`.
+
+Sample data:
+
 ```bash
-node init/index.js
+node init/index.js    # sample listings (deletes existing listings first)
+npm run seed:mock     # 500 mock listings and 120 demo accounts
 ```
 
-### 4. Run application
+Both refuse to touch a non-local database unless you pass `--allow-remote`.
+
+If your database predates the search and tax fields, run `npm run migrate` once.
+
+## Tests
+
 ```bash
-npm run dev
+npm test                      # uses a temporary local MongoDB
+npm run benchmark -- 50000    # search timings on mock data
+npm run eval:ai               # AI search and content check against the real model
 ```
-Open [http://localhost:8080](http://localhost:8080) to explore.
 
----
+## Note
 
-*This application is created as a college major project for educational purposes only.*
+Built for learning. It is not a commercial service and takes no real payments.

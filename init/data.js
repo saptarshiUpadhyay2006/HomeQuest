@@ -51,10 +51,6 @@ const sampleListings = [
     "images": [
       {
         "filename": "listingimage",
-        "url": "https://images.unsplash.com/photo-1599824434288-66236b2f7682?auto=format&fit=crop&w=1200&q=80"
-      },
-      {
-        "filename": "listingimage",
         "url": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80"
       },
       {
@@ -72,14 +68,6 @@ const sampleListings = [
     "title": "Royal Udaipur Palace Suite",
     "description": "Live like royalty in a historic palace suite overlooking the pristine Lake Pichola. Adorned with traditional Rajasthani artwork, royal chandeliers, and a lakeside balcony.",
     "images": [
-      {
-        "filename": "listingimage",
-        "url": "https://images.unsplash.com/photo-1595658658481-d53d3f999874?auto=format&fit=crop&w=1200&q=80"
-      },
-      {
-        "filename": "listingimage",
-        "url": "https://images.unsplash.com/photo-1598977123418-45f04b615993?auto=format&fit=crop&w=1200&q=80"
-      },
       {
         "filename": "listingimage",
         "url": "https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?auto=format&fit=crop&w=1200&q=80"
@@ -141,10 +129,6 @@ const sampleListings = [
     "title": "Jaisalmer Desert Glamping",
     "description": "Spend a magical night under the stars in a luxury tented camp nestled in the Sam Sand Dunes. Experience traditional Rajasthani music, dance, and a camel safari at sunset.",
     "images": [
-      {
-        "filename": "listingimage",
-        "url": "https://images.unsplash.com/photo-1509316975850-ff9c5edd0cd9?auto=format&fit=crop&w=1200&q=80"
-      },
       {
         "filename": "listingimage",
         "url": "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80"
@@ -820,6 +804,711 @@ const sampleListings = [
     "location": "Costa Rica",
     "country": "Costa Rica",
     "category": "Castles"
+  },
+  {
+    "title": "Pink City Haveli near Hawa Mahal",
+    "description": "Two rooms in an old haveli a short walk from Hawa Mahal. Breakfast is easy to find in the lanes downstairs, and Amber Fort is a half hour drive.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 4500,
+    "weekendPrice": 5400,
+    "location": "Jaipur, Rajasthan",
+    "country": "India",
+    "category": "Castles",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "AC",
+      "TV",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Room by the Taj East Gate",
+    "description": "A simple double room within walking distance of the Taj Mahal's east gate. Good for an early start before the crowds arrive.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 2200,
+    "weekendPrice": 2600,
+    "location": "Agra, Uttar Pradesh",
+    "country": "India",
+    "category": "Rooms",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "amenities": [
+      "Wifi",
+      "AC",
+      "TV"
+    ]
+  },
+  {
+    "title": "Colaba Apartment near the Gateway",
+    "description": "A bright one-bedroom flat in Colaba, close to the Gateway of India, cafes and the causeway market.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 5200,
+    "weekendPrice": 6000,
+    "location": "Colaba, Mumbai, Maharashtra",
+    "country": "India",
+    "category": "Iconic Cities",
+    "maxGuests": 3,
+    "bedrooms": 1,
+    "amenities": [
+      "Wifi",
+      "AC",
+      "TV",
+      "Kitchen"
+    ]
+  },
+  {
+    "title": "Fort District Studio",
+    "description": "Compact studio near CST station with a small kitchen and a desk. Handy for short work trips.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1566552881560-0be862a7c445?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 2800,
+    "weekendPrice": 3200,
+    "location": "Fort, Mumbai, Maharashtra",
+    "country": "India",
+    "category": "Rooms",
+    "maxGuests": 2,
+    "bedrooms": 0,
+    "amenities": [
+      "Wifi",
+      "AC",
+      "Kitchen",
+      "Workspace"
+    ]
+  },
+  {
+    "title": "Central Delhi Flat near India Gate",
+    "description": "Two-bedroom flat with a full kitchen, a few metro stops from India Gate and Connaught Place.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 3400,
+    "weekendPrice": 3900,
+    "location": "New Delhi, Delhi",
+    "country": "India",
+    "category": "Iconic Cities",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "AC",
+      "Kitchen",
+      "TV",
+      "Workspace"
+    ]
+  },
+  {
+    "title": "Maidan Heritage Apartment",
+    "description": "High-ceilinged apartment a short ride from Victoria Memorial and Park Street.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1558431382-27e303142255?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 3000,
+    "weekendPrice": 3500,
+    "location": "Kolkata, West Bengal",
+    "country": "India",
+    "category": "Iconic Cities",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "AC",
+      "Kitchen",
+      "TV"
+    ]
+  },
+  {
+    "title": "Old City Rooms near the Golden Temple",
+    "description": "A clean family room with two double beds, a few minutes on foot from the Golden Temple.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 1800,
+    "weekendPrice": 2100,
+    "location": "Amritsar, Punjab",
+    "country": "India",
+    "category": "Rooms",
+    "maxGuests": 4,
+    "bedrooms": 1,
+    "amenities": [
+      "Wifi",
+      "AC",
+      "TV"
+    ]
+  },
+  {
+    "title": "Whitefield Work Loft",
+    "description": "Loft set up for remote work, with fast wifi, a proper desk and a gym in the building.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 3200,
+    "weekendPrice": 3500,
+    "location": "Whitefield, Bengaluru, Karnataka",
+    "country": "India",
+    "category": "Trending",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "amenities": [
+      "Wifi",
+      "AC",
+      "Workspace",
+      "Gym",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Jubilee Hills Designer Home",
+    "description": "Quiet two-bedroom home on a residential lane in Jubilee Hills, with covered parking.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 4800,
+    "weekendPrice": 5500,
+    "location": "Jubilee Hills, Hyderabad, Telangana",
+    "country": "India",
+    "category": "Trending",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "AC",
+      "Kitchen",
+      "TV",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Koregaon Park Garden Flat",
+    "description": "Ground floor flat opening on to a small garden, close to the cafes of Koregaon Park.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 2600,
+    "weekendPrice": 3000,
+    "location": "Koregaon Park, Pune, Maharashtra",
+    "country": "India",
+    "category": "Rooms",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "TV",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Anjuna Pool Villa",
+    "description": "Four-bedroom villa with a private pool, ten minutes from Anjuna beach. Suits a group of friends.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 9500,
+    "weekendPrice": 12000,
+    "location": "Anjuna, Goa",
+    "country": "India",
+    "category": "Amazing pools",
+    "maxGuests": 8,
+    "bedrooms": 4,
+    "amenities": [
+      "Wifi",
+      "Pool",
+      "AC",
+      "Kitchen",
+      "Parking",
+      "TV"
+    ]
+  },
+  {
+    "title": "Lonavala Private Pool House",
+    "description": "Weekend house with a private pool and an open living room. Best during and just after the monsoon.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 7800,
+    "weekendPrice": 10500,
+    "location": "Lonavala, Maharashtra",
+    "country": "India",
+    "category": "Amazing pools",
+    "maxGuests": 8,
+    "bedrooms": 3,
+    "amenities": [
+      "Wifi",
+      "Pool",
+      "AC",
+      "Kitchen",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Alibaug Sea Breeze Villa",
+    "description": "Villa with a plunge pool and a wide deck, an easy ferry and drive from Mumbai.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1575517111478-7f6afd0973db?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 8200,
+    "weekendPrice": 10800,
+    "location": "Alibaug, Maharashtra",
+    "country": "India",
+    "category": "Amazing pools",
+    "maxGuests": 6,
+    "bedrooms": 3,
+    "amenities": [
+      "Wifi",
+      "Pool",
+      "AC",
+      "Kitchen",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Kovalam Infinity Pool Retreat",
+    "description": "Two rooms beside a pool that looks out to the sea, a short walk from Lighthouse Beach.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 6200,
+    "weekendPrice": 7500,
+    "location": "Kovalam, Thiruvananthapuram, Kerala",
+    "country": "India",
+    "category": "Amazing pools",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "Pool",
+      "AC",
+      "TV"
+    ]
+  },
+  {
+    "title": "Kumarakom Backwater Houseboat",
+    "description": "A two-cabin houseboat that spends the day on the backwaters and moors by the bank at night. Meals are cooked on board.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1506461883276-594a12b11cf3?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 7000,
+    "weekendPrice": 8500,
+    "location": "Kumarakom, Kerala",
+    "country": "India",
+    "category": "Cruise",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "AC",
+      "Kitchen"
+    ]
+  },
+  {
+    "title": "Leh Valley Homestay",
+    "description": "Family-run homestay on the edge of Leh. Keep your first day free to get used to the altitude.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1572331165267-854da2b10ccc?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 2400,
+    "weekendPrice": 2800,
+    "location": "Leh, Ladakh",
+    "country": "India",
+    "category": "Mountains",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Pine Forest Cabin in Old Manali",
+    "description": "Wooden cabin among the pines above Old Manali, with a kitchen and a fireplace for cold evenings.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 3600,
+    "weekendPrice": 4400,
+    "location": "Manali, Himachal Pradesh",
+    "country": "India",
+    "category": "Mountains",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Mukteshwar Ridge Cottage",
+    "description": "Cottage on a ridge with an open deck facing the valley. Bring warm clothes even in summer.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 3800,
+    "weekendPrice": 4500,
+    "location": "Mukteshwar, Uttarakhand",
+    "country": "India",
+    "category": "Mountains",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Auli Snow Line Lodge",
+    "description": "Warm lodge near the Auli ski slopes. Snow is most likely from late December to February.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 4200,
+    "weekendPrice": 5200,
+    "location": "Auli, Chamoli, Uttarakhand",
+    "country": "India",
+    "category": "Arctic",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "TV",
+      "Parking"
+    ]
+  },
+  {
+    "title": "Spiti Stargazing Camp",
+    "description": "Tented camp outside Kaza with very dark night skies. Bedding is provided and the nights are cold.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 1900,
+    "weekendPrice": 2300,
+    "location": "Kaza, Himachal Pradesh",
+    "country": "India",
+    "category": "Camping",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "amenities": [
+      "Parking"
+    ]
+  },
+  {
+    "title": "Rishikesh Riverside Camp",
+    "description": "Tents near the Ganga with a bonfire in the evenings. Rafting can be booked locally.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1475483768296-6163e08872a1?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1537905569824-f89f14cceb68?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 1500,
+    "weekendPrice": 1900,
+    "location": "Rishikesh, Uttarakhand",
+    "country": "India",
+    "category": "Camping",
+    "maxGuests": 3,
+    "bedrooms": 1,
+    "amenities": [
+      "Parking"
+    ]
+  },
+  {
+    "title": "Nashik Vineyard Farmhouse",
+    "description": "Farmhouse surrounded by fields in wine country, with a large kitchen for cooking fresh produce.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1500076656116-558758c991c1?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 3900,
+    "weekendPrice": 4700,
+    "location": "Nashik, Maharashtra",
+    "country": "India",
+    "category": "Farms",
+    "maxGuests": 8,
+    "bedrooms": 3,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Parking",
+      "TV"
+    ]
+  },
+  {
+    "title": "Ooty Garden Cottage",
+    "description": "Stone cottage with a flower garden, a short drive from the botanical gardens.",
+    "images": [
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1588880331179-bc9b93a8cb5e?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "filename": "listingimage",
+        "url": "https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=1200&q=80"
+      }
+    ],
+    "price": 3100,
+    "weekendPrice": 3700,
+    "location": "Ooty, Tamil Nadu",
+    "country": "India",
+    "category": "Mountains",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Parking",
+      "TV"
+    ]
   }
 ];
 

@@ -4,7 +4,7 @@
     .booking-detail-card {
         border-radius: 1.5rem;
         border: none;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        box-shadow: var(--shadow);
         overflow: hidden;
         background: var(--card-bg);
     }
@@ -13,22 +13,13 @@
         height: 350px;
         object-fit: cover;
     }
-    .status-banner {
-        padding: 1rem;
-        text-align: center;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
+    @media (min-width: 768px) {
+        .booking-hero-img { height: 100%; min-height: 350px; }
     }
-    .status-banner.paid { background-color: #d1f2eb; color: #16a085; }
-    .status-banner.pending { background-color: #fef5e7; color: #d68910; }
-    .status-banner.failed { background-color: #fdedec; color: #c0392b; }
-    .status-banner.cancelled { background-color: #f4f6f7; color: #7f8c8d; }
-    
     .info-label {
         font-size: 0.8rem;
         text-transform: uppercase;
-        color: #888;
+        color: var(--text-muted);
         font-weight: 600;
         margin-bottom: 0.2rem;
     }
@@ -48,12 +39,12 @@
         font-weight: 600;
         transition: all 0.3s ease;
     }
-    .btn-cancel:hover {
+    .btn-outline-danger.btn-cancel:hover {
         background-color: #c0392b;
         color: white;
     }
     
-    @media (max-width: 768px) {
+    @media (max-width: 767.98px) {
         .booking-hero-img {
             height: 250px;
         }
@@ -80,6 +71,8 @@
             gap: 20px;
         }
     }
+    .footer-container { flex-wrap: wrap; gap: 1rem; }
+    .action-buttons .btn { white-space: nowrap; }
 </style>
 
 <div class="container mt-5 mb-5">
@@ -154,6 +147,8 @@
                                     <div>
                                         <div class="info-label">Total Amount</div>
                                         <div class="price-total">₹<%= booking.totalPrice.toLocaleString("en-IN") %></div>
+                                        <% if (booking.taxAmount) { %><div class="small text-muted">includes ₹<%= booking.taxAmount.toLocaleString("en-IN") %> GST</div><% } %>
+                                        <% if (booking.guests) { %><div class="small text-muted"><%= booking.guests %> guest<%= booking.guests === 1 ? "" : "s" %></div><% } %>
                                     </div>
                                     
                                     <div class="d-flex gap-2 action-buttons">
@@ -165,7 +160,7 @@
                                                 <button class="btn btn-outline-danger btn-cancel">Cancel Booking</button>
                                             </form>
                                         <% } else if(status === 'pending') { %>
-                                            <a href="/bookings/<%= booking._id %>/checkout" class="btn btn-primary btn-cancel" style="background-color: #fe424d; border: none; color: white;">Pay Now</a>
+                                            <a href="/bookings/<%= booking._id %>/checkout" class="btn btn-brand btn-cancel">Pay Now</a>
                                         <% } %>
                                     </div>
                                 </div>

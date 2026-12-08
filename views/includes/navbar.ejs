@@ -23,7 +23,7 @@
     margin-left: 0.5rem;
     letter-spacing: -0.5px;
   }
-  .nav-link {
+  .custom-navbar .nav-link {
     font-weight: 500;
     color: var(--text-color) !important;
     position: relative;
@@ -31,7 +31,7 @@
     transition: color 0.3s ease;
     margin: 0 0.2rem;
   }
-  .nav-link::after {
+  .custom-navbar .nav-link::after {
     content: '';
     position: absolute;
     width: 0;
@@ -43,10 +43,10 @@
     transform: translateX(-50%);
     border-radius: 2px;
   }
-  .nav-link:hover {
+  .custom-navbar .nav-link:hover {
     color: #e34949 !important;
   }
-  .nav-link:hover::after {
+  .custom-navbar .nav-link:hover::after {
     width: 70%;
   }
   
@@ -59,14 +59,14 @@
     border-radius: 50px;
     padding: 0.6rem 1.5rem 0.6rem 2.8rem;
     font-size: 0.95rem;
-    border: 1px solid #e0e0e0;
-    background-color: #f8f9fa;
+    border: 1px solid var(--border-color);
+    background-color: var(--soft-bg);
     transition: all 0.3s ease;
     width: 100%;
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
   }
   .search-inp:focus {
-    background-color: #fff;
+    background-color: var(--bg-color);
     border-color: #e34949;
     box-shadow: 0 0 0 0.25rem rgba(227, 73, 73, 0.15);
     outline: none;
@@ -76,7 +76,7 @@
     left: 1.2rem;
     top: 50%;
     transform: translateY(-50%);
-    color: #888;
+    color: var(--text-muted);
     z-index: 4;
     transition: color 0.3s ease;
   }
@@ -101,7 +101,6 @@
     box-shadow: 0 6px 15px rgba(227, 73, 73, 0.35);
   }
   
-  /* User Menu Dropdown Styles */
   .user-menu-btn {
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
@@ -120,7 +119,7 @@
     transition: color 0.3s ease;
   }
   .user-menu-btn:hover .user-avatar i {
-    color: #555;
+    color: var(--text-color);
   }
   
   .custom-dropdown {
@@ -152,44 +151,44 @@
     color: var(--text-color);
   }
   
-  @media (max-width: 768px) {
-    .search-container {
-      margin-top: 1rem;
-      margin-bottom: 1rem;
-      max-width: 100%;
-    }
-    .custom-navbar {
-      padding: 0.5rem 0;
-    }
-    .navbar-collapse {
-      background-color: var(--card-bg);
-      padding: 1rem;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-      margin-top: 0.5rem;
-      position: absolute;
-      top: 100%;
-      left: 1rem;
-      right: 1rem;
-      z-index: 1040;
-    }
-    .user-menu-btn {
-      margin-top: 0.5rem;
-    }
-    .custom-dropdown {
-      width: 100%;
-      text-align: center;
-      border: none;
-      box-shadow: none !important;
-      padding: 0;
-    }
+  .nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .nav-row > .nav-brand { margin-right: 0; }
+  .nav-actions { gap: 1rem; margin-left: auto; }
+  .nav-actions .nav-link { white-space: nowrap; font-size: 0.95rem; }
+  .search-field { min-width: 0; }
+
+  @media (min-width: 992px) {
+    .nav-row { flex-wrap: nowrap; }
+    .nav-row > .search-container { flex: 1; margin: 0 auto; }
+    .nav-actions { margin-left: 0; }
   }
 
-  /* Theme Switcher */
+  @media (max-width: 991.98px) {
+    .custom-navbar { padding: 0.5rem 0; }
+    .nav-row > .search-container { order: 3; flex-basis: 100%; max-width: 640px; margin: 0 auto; }
+    .search-inp { font-size: 1rem; padding-left: 2.5rem; padding-right: 0.5rem; } /* 16px: iOS does not zoom in */
+    .search-icon-left { left: 1rem; }
+  }
+
+  @media (max-width: 575.98px) {
+    .navbar-brand i { font-size: 1.8rem; }
+    .brand-text { font-size: 1.15rem; }
+    .nav-actions { gap: 0.6rem; }
+    .btn-search { padding: 0.55rem 0.9rem; }
+  }
+
+  @media (max-width: 359.98px) {
+    .brand-text { display: none; }
+  }
+
   .theme-switch-wrapper {
     display: flex;
     align-items: center;
-    margin-right: 1.5rem;
   }
   .theme-switch {
     display: inline-block;
@@ -235,88 +234,74 @@
   }
 </style>
 
-<nav class="navbar navbar-expand-md custom-navbar sticky-top">
-  <div class="container-fluid px-3 px-md-4">
-    <a class="navbar-brand d-flex align-items-center" href="/listings">
+<nav class="navbar custom-navbar sticky-top">
+  <div class="container-fluid px-3 px-md-4 nav-row">
+    <a class="navbar-brand d-flex align-items-center nav-brand" href="/listings" aria-label="HomeQuest home">
       <i class="fa-regular fa-compass"></i>
-      <span class="brand-text d-none d-sm-block">HomeQuest</span>
+      <span class="brand-text">HomeQuest</span>
     </a>
-    
-    <button 
-      class="navbar-toggler border-0 shadow-none" 
-      type="button" 
-      data-bs-toggle="collapse" 
-      data-bs-target="#navbarSupportedContent"
-      aria-controls="navbarSupportedContent" 
-      aria-expanded="false" 
-      aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <div class="navbar-nav me-auto mb-2 mb-lg-0 ms-md-4">
-        <a class="nav-link" href="/listings">Explore</a>
+    <a class="nav-link nav-explore d-none d-xl-block" href="/listings">Explore</a>
+
+    <form class="d-flex search-container" role="search" method="GET" action="/listings" <% if (aiEnabled) { %>data-ai-search<% } %>>
+      <% if (typeof filters !== 'undefined') { %>
+          <% for (const [name, value] of new URLSearchParams(listingsUrl(filters, { q: "" }).split("?")[1])) { %>
+              <input type="hidden" name="<%= name %>" value="<%= value %>">
+          <% } %>
+      <% } %>
+      <div class="position-relative flex-grow-1 search-field">
+        <input
+          class="form-control search-inp"
+          type="search"
+          maxlength="300"
+          aria-label="Search stays"
+          placeholder="<%= aiEnabled ? 'Search or describe it' : 'Search destinations' %>"
+          <% if (aiEnabled) { %>title="Try a place, or something like: 2 bedrooms in Goa with a pool under 8000"<% } %>
+          name="q"
+          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+        />
+        <i class="fa-solid fa-magnifying-glass search-icon-left"></i>
       </div>
+      <button class="btn-search d-flex align-items-center justify-content-center" type="submit" aria-label="Search">
+        <span class="d-none d-sm-inline">Search</span>
+        <i class="fa-solid fa-arrow-right d-sm-none" aria-hidden="true"></i>
+      </button>
+    </form>
 
-      <form class="d-flex mx-auto search-container" role="search" method="GET" action="/listings">
-        <% if (typeof activeCategory !== 'undefined' && activeCategory) { %>
-            <input type="hidden" name="category" value="<%= activeCategory %>">
-        <% } %>
-        <% if (typeof minPrice !== 'undefined' && minPrice) { %>
-            <input type="hidden" name="minPrice" value="<%= minPrice %>">
-        <% } %>
-        <% if (typeof maxPrice !== 'undefined' && maxPrice) { %>
-            <input type="hidden" name="maxPrice" value="<%= maxPrice %>">
-        <% } %>
-        <div class="position-relative flex-grow-1">
-          <input
-            class="form-control search-inp"
-            type="search"
-            placeholder="Search destinations"
-            name="q"
-            value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
-          />
-          <i class="fa-solid fa-magnifying-glass search-icon-left"></i>
-        </div>
-        <button class="btn-search d-flex align-items-center justify-content-center" type="submit">
-          Search
+    <div class="nav-actions d-flex align-items-center">
+      <div class="theme-switch-wrapper">
+        <i class="fa-solid fa-moon theme-icon"></i>
+        <label class="theme-switch" for="checkbox">
+          <input type="checkbox" id="checkbox" />
+          <div class="slider round"></div>
+        </label>
+      </div>
+      <a class="nav-link fw-bold d-none d-xl-block" href="/listings/new">Add Your Home</a>
+
+      <div class="dropdown">
+        <button class="user-menu-btn d-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open menu">
+          <i class="fa-solid fa-bars" style="color: var(--text-color); margin-right: 2px;"></i>
+          <div class="user-avatar ms-2 d-flex align-items-center">
+            <i class="fa-solid fa-circle-user"></i>
+          </div>
         </button>
-      </form>
-
-      <div class="navbar-nav ms-auto align-items-center mt-3 mt-md-0 flex-row justify-content-center">
-        <div class="theme-switch-wrapper me-3">
-          <i class="fa-solid fa-moon theme-icon"></i>
-          <label class="theme-switch" for="checkbox">
-            <input type="checkbox" id="checkbox" />
-            <div class="slider round"></div>
-          </label>
-        </div>
-        <a class="nav-link fw-bold me-3 d-none d-md-block" style="font-size: 0.95rem; color: var(--text-color) !important;" href="/listings/new">Add Your Home</a>
-        
-        <div class="dropdown">
-          <button class="user-menu-btn d-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="fa-solid fa-bars" style="color: #555; margin-right: 2px;"></i>
-            <div class="user-avatar ms-2 d-flex align-items-center">
-              <i class="fa-solid fa-circle-user"></i>
-            </div>
-          </button>
-          <ul class="dropdown-menu dropdown-menu-end custom-dropdown shadow-lg">
-            <% if(!currUser) { %>
-              <li><a class="dropdown-item fw-bold" href="/signup">Sign up</a></li>
-              <li><a class="dropdown-item" href="/login">Log in</a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item d-md-none" href="/listings/new">Add Your Home</a></li>
-            <% } else { %>
-              <li><span class="dropdown-item-text text-muted" style="font-size: 0.85rem;">Welcome back!</span></li>
-              <li><a class="dropdown-item fw-bold" href="/profile">My Profile</a></li>
-              <li><a class="dropdown-item fw-bold" href="/bookings">My Bookings</a></li>
-              <li><a class="dropdown-item fw-bold" href="/listings/dashboard">Host Dashboard</a></li>
-              <li><a class="dropdown-item fw-bold" href="/listings/new">Add Your Home</a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item text-danger fw-bold" href="/logout">Log out</a></li>
-            <% } %>
-          </ul>
-        </div>
+        <ul class="dropdown-menu dropdown-menu-end custom-dropdown shadow-lg">
+          <li class="d-xl-none"><a class="dropdown-item" href="/listings">Explore</a></li>
+          <% if(!currUser) { %>
+            <li><a class="dropdown-item fw-bold" href="/signup">Sign up</a></li>
+            <li><a class="dropdown-item" href="/login">Log in</a></li>
+            <li class="d-xl-none"><hr class="dropdown-divider"></li>
+            <li class="d-xl-none"><a class="dropdown-item" href="/listings/new">Add Your Home</a></li>
+          <% } else { %>
+            <li><span class="dropdown-item-text text-muted" style="font-size: 0.85rem;">Welcome back!</span></li>
+            <li><a class="dropdown-item fw-bold" href="/profile">My Profile</a></li>
+            <li><a class="dropdown-item fw-bold" href="/bookings">My Bookings</a></li>
+            <li><a class="dropdown-item fw-bold" href="/listings/dashboard">Host Dashboard</a></li>
+            <li><a class="dropdown-item fw-bold" href="/listings/new">Add Your Home</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger fw-bold" href="/logout">Log out</a></li>
+          <% } %>
+        </ul>
       </div>
     </div>
   </div>

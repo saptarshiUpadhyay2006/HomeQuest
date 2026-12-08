@@ -6,11 +6,10 @@
         padding-bottom: 5rem;
     }
     .kpi-card {
-        border: none;
         border-radius: 1.2rem;
         padding: 1.5rem;
-        background: #fff;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        background: var(--card-bg); border: 1px solid var(--border-color);
+        box-shadow: var(--shadow);
         transition: transform 0.3s ease;
     }
     .kpi-card:hover {
@@ -26,27 +25,27 @@
         font-size: 1.5rem;
         margin-bottom: 1rem;
     }
-    .icon-earnings { background: #e8f5e9; color: #2e7d32; }
-    .icon-bookings { background: #e3f2fd; color: #1565c0; }
-    .icon-listings { background: #fff3e0; color: #ef6c00; }
+    .icon-earnings { background: rgba(46, 125, 50, 0.14); color: #2e7d32; }
+    .icon-bookings { background: rgba(21, 101, 192, 0.14); color: #1565c0; }
+    .icon-listings { background: rgba(239, 108, 0, 0.14); color: #ef6c00; }
     
     .kpi-value {
         font-size: 1.8rem;
         font-weight: 800;
-        color: #222;
+        color: var(--text-color);
         margin-bottom: 0.2rem;
     }
     .kpi-label {
-        color: #777;
+        color: var(--text-muted);
         font-weight: 600;
         font-size: 0.9rem;
     }
 
     .dashboard-section {
-        background: #fff;
+        background: var(--card-bg); border: 1px solid var(--border-color);
         border-radius: 1.5rem;
         padding: 2rem;
-        box-shadow: 0 4px 25px rgba(0,0,0,0.04);
+        box-shadow: var(--shadow);
         margin-bottom: 2rem;
     }
     .section-title {
@@ -61,55 +60,51 @@
         padding: 1rem;
         border-radius: 1rem;
         transition: background 0.2s;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--border-color);
     }
     .booking-row:hover {
-        background: #fcfcfc;
+        background: rgba(var(--brand-rgb), 0.05);
     }
+    .booking-row { gap: 0.75rem; }
+    .booking-guest { flex: 1; min-width: 0; }
+    .booking-guest-text { min-width: 0; overflow-wrap: anywhere; }
     .guest-avatar {
+        flex-shrink: 0;
         width: 45px;
         height: 45px;
         border-radius: 50%;
-        background: #eee;
+        background: var(--soft-bg);
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: bold;
-        color: #555;
+        color: var(--text-color);
     }
-    .status-pill {
-        font-size: 0.75rem;
-        font-weight: 700;
-        padding: 0.3rem 0.8rem;
-        border-radius: 20px;
-        text-transform: uppercase;
-    }
-    .status-paid { background: #d1f2eb; color: #16a085; }
-    .status-pending { background: #fef5e7; color: #d68910; }
-    .status-cancelled { background: #f4f6f7; color: #7f8c8d; }
 
     .calendar-card {
         border-left: 4px solid #fe424d;
-        background: #fff;
+        background: var(--card-bg); border: 1px solid var(--border-color);
         padding: 1rem;
         border-radius: 0.8rem;
         box-shadow: 0 2px 10px rgba(0,0,0,0.03);
         margin-bottom: 1rem;
     }
+    [data-theme="dark"] .icon-earnings { color: var(--success-text); }
+    [data-theme="dark"] .icon-bookings { color: #64b5f6; }
+    [data-theme="dark"] .icon-listings { color: var(--warning-text); }
 </style>
 
 <div class="container dashboard-container">
-    <div class="d-flex justify-content-between align-items-center mb-5">
+    <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-5">
         <div>
             <h1 class="fw-bold" style="font-family: 'Plus Jakarta Sans', sans-serif;">Host Dashboard</h1>
             <p class="text-muted mb-0">Welcome back! Here's how your properties are performing.</p>
         </div>
-        <a href="/listings/new" class="btn btn-dark px-4 py-2" style="border-radius: 30px; font-weight: 600;">
+        <a href="/listings/new" class="btn btn-brand px-4 py-2">
             <i class="fa-solid fa-plus me-2"></i> Add New Listing
         </a>
     </div>
 
-    <!-- KPI Summary -->
     <div class="row g-4 mb-5">
         <div class="col-md-4">
             <div class="kpi-card">
@@ -117,7 +112,7 @@
                     <i class="fa-solid fa-indian-rupee-sign"></i>
                 </div>
                 <div class="kpi-value">₹<%= totalEarnings.toLocaleString("en-IN") %></div>
-                <div class="kpi-label">Total Earnings</div>
+                <div class="kpi-label">Total Earnings (excluding GST)</div>
             </div>
         </div>
         <div class="col-md-4">
@@ -140,7 +135,6 @@
         </div>
     </div>
 
-    <!-- Charts Section -->
     <div class="row g-4 mb-5">
         <div class="col-lg-8">
             <div class="dashboard-section h-100 mb-0">
@@ -160,8 +154,111 @@
         </div>
     </div>
 
+    <% if (listings.length) { %>
+    <div class="dashboard-section">
+        <h4 class="section-title"><i class="fa-solid fa-gauge-high text-success"></i> Listing Performance</h4>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Listing</th><th class="text-end">Earnings</th><th class="text-end">Bookings</th>
+                        <th class="text-end">Cancelled</th><th class="text-end">Avg / night</th>
+                        <th class="text-end">Occupancy, last 30 days</th><th class="text-end">Next 30 days</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% for (const row of stats.rows) { %>
+                        <tr>
+                            <td><a href="/listings/<%= row.listing._id %>"><%= row.listing.title %></a></td>
+                            <td class="text-end">₹<%= row.earnings.toLocaleString("en-IN") %></td>
+                            <td class="text-end"><%= row.bookings %></td>
+                            <td class="text-end"><%= row.cancelled %></td>
+                            <td class="text-end"><%= row.nightlyAverage === null ? "–" : "₹" + row.nightlyAverage.toLocaleString("en-IN") %></td>
+                            <td class="text-end"><%= row.occupancyPast === null ? "–" : row.occupancyPast + "%" %></td>
+                            <td class="text-end"><%= row.occupancyNext === null ? "–" : row.occupancyNext + "%" %></td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-muted mt-2 mb-0">Occupancy is paid nights divided by nights you had not blocked.</p>
+    </div>
+
+    <div class="dashboard-section" id="calendar">
+        <h4 class="section-title"><i class="fa-solid fa-calendar-days text-primary"></i> Availability: next 30 days</h4>
+        <style>
+            .availability { border-collapse: separate; border-spacing: 2px; font-size: 0.7rem; }
+            .availability td { width: 20px; min-width: 20px; height: 22px; border-radius: 4px; }
+            .availability th { font-weight: 600; text-align: center; white-space: nowrap; }
+            .availability th.name { text-align: left; max-width: 160px; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+            .night-free { background: rgba(128, 128, 128, 0.15); }
+            .night-booked { background: #2e7d32; }
+            .night-held { background: #ef6c00; }
+            .night-blocked { background: #6c757d; }
+        </style>
+        <div class="table-responsive">
+            <table class="availability">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <% for (const date of stats.days) { %><th title="<%= date %>"><%= Number(date.slice(8)) %></th><% } %>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% for (const row of stats.rows) { %>
+                        <tr>
+                            <th class="name"><%= row.listing.title %></th>
+                            <% for (const night of row.calendar) { %><td class="night-<%= night.state %>" title="<%= night.date %>: <%= night.state %>"></td><% } %>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex flex-wrap gap-3 small text-muted mt-2">
+            <span><span class="badge night-booked">&nbsp;</span> Booked</span>
+            <span><span class="badge night-held">&nbsp;</span> Payment in progress</span>
+            <span><span class="badge night-blocked">&nbsp;</span> Blocked by you</span>
+            <span><span class="badge night-free">&nbsp;</span> Free</span>
+        </div>
+
+        <form action="/listings/dashboard/blocks" method="POST" class="row g-2 align-items-end mt-3">
+            <div class="col-md-4">
+                <label class="form-label small" for="blockListing">Block dates on</label>
+                <select class="form-select" id="blockListing" name="listingId" required>
+                    <% for (const listing of listings) { %><option value="<%= listing._id %>"><%= listing.title %></option><% } %>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small" for="blockFrom">First night</label>
+                <input class="form-control" type="date" id="blockFrom" name="from" required>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small" for="blockTo">Open again on</label>
+                <input class="form-control" type="date" id="blockTo" name="to" required>
+            </div>
+            <div class="col-md-2"><button class="btn btn-brand w-100">Block</button></div>
+        </form>
+
+        <% if (blocks.length) { %>
+            <ul class="list-group list-group-flush mt-3">
+                <% for (const block of blocks) { %>
+                    <% const blocked = listings.find(l => String(l._id) === block.listing); %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2 bg-transparent px-0">
+                        <span class="small"><%= blocked ? blocked.title : "" %>: <%= block.from %> to <%= block.to %></span>
+                        <form action="/listings/dashboard/blocks/remove" method="POST" class="m-0">
+                            <input type="hidden" name="listingId" value="<%= block.listing %>">
+                            <input type="hidden" name="from" value="<%= block.from %>">
+                            <input type="hidden" name="to" value="<%= block.to %>">
+                            <button class="btn btn-sm btn-outline-danger">Reopen</button>
+                        </form>
+                    </li>
+                <% } %>
+            </ul>
+        <% } %>
+    </div>
+    <% } %>
+
     <div class="row g-4">
-        <!-- Manage Bookings -->
         <div class="col-lg-8">
             <div class="dashboard-section">
                 <h4 class="section-title"><i class="fa-solid fa-list-check text-primary"></i> Recent Bookings</h4>
@@ -170,11 +267,11 @@
                     <div class="booking-list">
                         <% for(let booking of bookings) { %>
                             <div class="booking-row d-flex align-items-center justify-content-between">
-                                <div class="d-flex align-items-center gap-3">
+                                <div class="d-flex align-items-center gap-3 booking-guest">
                                     <div class="guest-avatar">
                                         <%= booking.user.username.charAt(0).toUpperCase() %>
                                     </div>
-                                    <div>
+                                    <div class="booking-guest-text">
                                         <div class="fw-bold"><%= booking.user.username %></div>
                                         <div class="small text-muted"><%= booking.listing ? booking.listing.title : 'Deleted Listing' %></div>
                                     </div>
@@ -199,7 +296,6 @@
             </div>
         </div>
 
-        <!-- Occupancy Calendar / Upcoming -->
         <div class="col-lg-4">
             <div class="dashboard-section">
                 <h4 class="section-title"><i class="fa-solid fa-calendar-day text-danger"></i> Upcoming Stays</h4>
@@ -209,7 +305,7 @@
                         <div class="calendar-card">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div class="fw-bold" style="font-size: 0.95rem;"><%= booking.listing.title %></div>
-                                <div class="badge bg-light text-dark"><%= Math.ceil((booking.checkIn - new Date()) / (1000 * 60 * 60 * 24)) %> days to go</div>
+                                <div class="badge text-bg-secondary"><%= Math.ceil((booking.checkIn - new Date()) / (1000 * 60 * 60 * 24)) %> days to go</div>
                             </div>
                             <div class="d-flex align-items-center gap-2 small text-muted">
                                 <i class="fa-regular fa-calendar"></i>
@@ -230,7 +326,6 @@
                 <div class="mt-4 pt-3 border-top">
                     <h6 class="fw-bold mb-3">Your Top Listings</h6>
                     <% 
-                        // Simple top listings logic: sort by number of bookings
                         let listingStats = {};
                         bookings.filter(b => b.paymentStatus === 'paid').forEach(b => {
                             if(b.listing) {
@@ -243,7 +338,7 @@
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <img src="<%= (list.images && list.images.length > 0) ? list.images[0].url : '/images/placeholder.jpg' %>" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
                             <div class="text-truncate" style="font-size: 0.85rem; max-width: 150px;"><%= list.title %></div>
-                            <div class="ms-auto badge bg-primary rounded-pill"><%= listingStats[list._id] || 0 %></div>
+                            <div class="ms-auto badge text-bg-primary rounded-pill"><%= listingStats[list._id] || 0 %></div>
                         </div>
                     <% } %>
                 </div>
@@ -252,15 +347,13 @@
     </div>
 </div>
 
-<!-- Pass Bookings and Listings data to Client Side -->
 <script id="bookings-data" type="application/json">
-    <%- JSON.stringify(bookings) %>
+    <%- safeJson(bookings) %>
 </script>
 <script id="listings-data" type="application/json">
-    <%- JSON.stringify(listings) %>
+    <%- safeJson(listings) %>
 </script>
 
-<!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
@@ -268,15 +361,12 @@
         const bookings = JSON.parse(document.getElementById("bookings-data").textContent);
         const listings = JSON.parse(document.getElementById("listings-data").textContent);
 
-        // Only process paid bookings
         const paidBookings = bookings.filter(b => b.paymentStatus === "paid");
 
-        // 1. Prepare Earnings Trend Chart Data (Last 6 Months)
         const monthlyEarningsMap = {};
         const monthsToShow = 6;
         const now = new Date();
 
-        // Initialize map with last 6 months to ensure they show up even with 0 earnings
         for (let i = monthsToShow - 1; i >= 0; i--) {
             const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
             const label = d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
@@ -287,14 +377,13 @@
             const checkInDate = new Date(b.checkIn);
             const label = checkInDate.toLocaleDateString("en-US", { month: "short", year: "numeric" });
             if (monthlyEarningsMap[label] !== undefined) {
-                monthlyEarningsMap[label] += b.totalPrice;
+                monthlyEarningsMap[label] += b.totalPrice - (b.taxAmount || 0);
             }
         });
 
         const earningsLabels = Object.keys(monthlyEarningsMap);
         const earningsValues = Object.values(monthlyEarningsMap);
 
-        // 2. Prepare Booking Distribution Chart Data
         const listingCounts = {};
         listings.forEach(l => {
             listingCounts[l.title] = 0;
@@ -313,14 +402,12 @@
         const distributionLabels = sortedListings.map(item => item[0]);
         const distributionValues = sortedListings.map(item => item[1]);
 
-        // Check theme to color charts appropriately
         const currentTheme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('theme') || 'light';
         const textColor = currentTheme === 'dark' ? '#f1f5f9' : '#333333';
         const gridColor = currentTheme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)';
 
-        // Render line chart for Earnings
         const ctxEarnings = document.getElementById('earningsChart').getContext('2d');
-        new Chart(ctxEarnings, {
+        const earningsChart = new Chart(ctxEarnings, {
             type: 'line',
             data: {
                 labels: earningsLabels,
@@ -361,7 +448,6 @@
             }
         });
 
-        // Render doughnut chart for Distribution
         const ctxDist = document.getElementById('distributionChart').getContext('2d');
         
         const hasBookings = distributionValues.some(v => v > 0);
@@ -371,7 +457,7 @@
             ? ['#fe424d', '#1565c0', '#ef6c00', '#2e7d32', '#9c27b0']
             : ['rgba(150, 150, 150, 0.2)'];
 
-        new Chart(ctxDist, {
+        const distributionChart = new Chart(ctxDist, {
             type: 'doughnut',
             data: {
                 labels: finalLabels,
@@ -397,6 +483,18 @@
                 },
                 cutout: '65%'
             }
+        });
+
+        window.addEventListener('themechange', ({ detail }) => {
+            const dark = detail === 'dark';
+            const text = dark ? '#f1f5f9' : '#333333';
+            const { x, y } = earningsChart.options.scales;
+            x.ticks.color = y.ticks.color = text;
+            y.grid.color = dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)';
+            distributionChart.options.plugins.legend.labels.color = text;
+            Object.assign(distributionChart.data.datasets[0], { borderColor: dark ? '#1e293b' : '#ffffff' });
+            earningsChart.update();
+            distributionChart.update();
         });
     });
 </script>

@@ -1,11 +1,13 @@
 const mongoose = require("mongoose");
 const initData = require("./data.js");
 const Listing = require("../models/listing.js");
-require("../models/user.js"); // Ensure User model is loaded
+require("../models/user.js");
 const path = require("path");
 require('dotenv').config({ path: path.join(__dirname, "../.env") });
 
 const dbUrl = process.env.ATLASDB_URL;
+// careful: wipes all listings first
+require("../utils/guardDb.js")(dbUrl);
 
 main().then(() => {
     console.log("connected to DB");
@@ -25,7 +27,6 @@ const geocodingClient = mbxGeoCoding({ accessToken: process.env.MAP_TOKEN });
 const initDB = async () => {
     await Listing.deleteMany({});
     
-    // Geocode each listing one by one
     const updatedData = [];
     for (let obj of initData.data) {
         let response = await geocodingClient.forwardGeocode({
@@ -50,7 +51,7 @@ const initDB = async () => {
                 type: "Point",
                 coordinates: coordinates
             },
-            amenities: randomAmenities
+            amenities: obj.amenities || randomAmenities
         });
     }
 

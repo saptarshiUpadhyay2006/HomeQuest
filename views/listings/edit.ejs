@@ -1,8 +1,9 @@
 <% layout("/layouts/boilerplate") -%>
 <% locals.title = "Edit " + listing.title + " | HomeQuest"; %>
-<div class="row mt-3">
+<div class="row mt-4 mb-5">
     <div class="col-12 col-md-10 col-lg-8 offset-md-1 offset-lg-2">
-    <h3>Edit the listings:-</h3>
+    <div class="surface">
+    <h2 class="page-title">Edit Listing</h2>
     <form method="POST" 
         action="/listings/<%= listing._id%>?_method=PUT" 
         novalidate 
@@ -24,10 +25,14 @@
             class="form-label">Description</label>
             <textarea name="listing[description]"
             class="form-control" 
-            required>
-                <%= listing.description %>
-            </textarea>
+            required><%= listing.description %></textarea>
             <div class="invalid-feedback">Please enter a short description</div>
+            <% if (aiEnabled) { %>
+                <div class="ai-assist">
+                    <button type="button" class="btn btn-ai btn-sm" data-ai-describe><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Rewrite with AI</button>
+                    <span class="ai-status" data-ai-status role="status"></span>
+                </div>
+            <% } %>
         </div>
         <div class="mb-3">
             <label class="form-label">Current Images:</label><br>
@@ -46,11 +51,20 @@
                    multiple>
         </div>
         
+        <div class="row">
+            <div class="mb-3 col-md-6">
+                <label for="maxGuests" class="form-label">Maximum guests</label>
+                <input name="listing[maxGuests]" id="maxGuests" type="number" min="1" max="30" class="form-control" value="<%= listing.maxGuests ?? '' %>">
+            </div>
+            <div class="mb-3 col-md-6">
+                <label for="bedrooms" class="form-label">Bedrooms (0 for a studio)</label>
+                <input name="listing[bedrooms]" id="bedrooms" type="number" min="0" max="20" class="form-control" value="<%= listing.bedrooms ?? '' %>">
+            </div>
+        </div>
         <div class="mb-4">
             <label class="form-label d-block">Amenities</label>
             <div class="row g-3">
-                <% const amenitiesList = ["Wifi", "Pool", "AC", "Kitchen", "Parking", "Gym", "TV", "Workspace"]; %>
-                <% for(let amenity of amenitiesList) { %>
+                                <% for(let amenity of AMENITIES) { %>
                     <div class="col-6 col-md-3">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="listing[amenities][]" value="<%= amenity %>" id="amenity-<%= amenity %>"
@@ -62,6 +76,12 @@
                     </div>
                 <% } %>
             </div>
+            <% if (aiEnabled && listing.images.length) { %>
+                <div class="ai-assist">
+                    <button type="button" class="btn btn-ai btn-sm" data-ai-photos="/listings/<%= listing._id %>/photo-check"><i class="fa-solid fa-camera me-1"></i>Suggest amenities from photos</button>
+                    <span class="ai-status" data-ai-status role="status">Checks your saved photos.</span>
+                </div>
+            <% } %>
         </div>
         <div class="row">
             <div class="mb-3 col-md-6">
@@ -102,7 +122,9 @@
             <div class="invalid-feedback">Location should be valid</div>
         </div>
 
-        <button class="btn btn-dark edit-btn mt-3">edit</button>
+        <button class="btn btn-brand px-4 py-2 mt-3">Save changes</button>
+    </form>
     </div>
     </div>
-    <script src="/js/script.js"></script>
+</div>
+<script src="/js/ai.js" defer></script>

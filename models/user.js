@@ -15,6 +15,7 @@ const userSchema=new Schema({
         filename: String,
     },
     bio: String,
+    isMock: { type: Boolean, select: false },
     wishlist: [{
         type: Schema.Types.ObjectId,
         ref: "listing"

@@ -16,20 +16,6 @@
             margin-bottom: 2rem;
         }
     }
-    .profile-avatar {
-        width: 100px;
-        height: 100px;
-        background: var(--card-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 3rem;
-        color: #e34949;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    }
     .nav-pills .nav-link {
         color: var(--text-color);
         font-weight: 600;
@@ -75,7 +61,6 @@
 </style>
 
 <div class="container py-5">
-    <!-- Header Section -->
     <div class="profile-header text-center">
         <div class="d-flex flex-column align-items-center">
             <% if(user.avatar && user.avatar.url) { %>
@@ -85,8 +70,8 @@
                     <i class="fa-solid fa-user"></i>
                 </div>
             <% } %>
-            <h1 class="fw-800 mb-1">Hi, <%= user.username %>!</h1>
-            <p class="opacity-75 mb-3"><%= user.email %></p>
+            <h1 class="fw-800 mb-1 w-100 text-break">Hi, <%= user.username %>!</h1>
+            <p class="opacity-75 mb-3 w-100 text-break"><%= user.email %></p>
             
             <% if(user.bio) { %>
                 <p class="mb-4 mx-auto" style="max-width: 600px; font-weight: 500; font-size: 1.1rem; line-height: 1.6;">"<%= user.bio %>"</p>
@@ -95,10 +80,14 @@
             <a href="/profile/edit" class="btn btn-light px-4 py-2" style="border-radius: 12px; font-weight: 700; color: #e34949;">
                 <i class="fa-solid fa-pen-to-square me-2"></i> Edit Profile
             </a>
+            <% if (googleEnabled && !user.googleId) { %>
+                <a href="/auth/google" class="btn btn-outline-light px-4 py-2 ms-2" style="border-radius: 12px; font-weight: 700;">
+                    <i class="fa-brands fa-google me-2"></i> Connect Google
+                </a>
+            <% } %>
         </div>
     </div>
 
-    <!-- Quick Stats -->
     <div class="row g-4 mb-5">
         <div class="col-md-4">
             <div class="stat-card">
@@ -120,7 +109,6 @@
         </div>
     </div>
 
-    <!-- Tabs Navigation -->
     <ul class="nav nav-pills mb-5 justify-content-center" id="pills-tab" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="pills-wishlist-tab" data-bs-toggle="pill" data-bs-target="#pills-wishlist" type="button" role="tab">Wishlist</button>
@@ -133,9 +121,7 @@
         </li>
     </ul>
 
-    <!-- Tabs Content -->
     <div class="tab-content" id="pills-tabContent">
-        <!-- Wishlist -->
         <div class="tab-pane fade show active" id="pills-wishlist" role="tabpanel">
             <% if(user.wishlist.length > 0) { %>
                 <div class="row row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
@@ -166,7 +152,6 @@
             <% } %>
         </div>
 
-        <!-- My Listings -->
         <div class="tab-pane fade" id="pills-listings" role="tabpanel">
             <% if(listings.length > 0) { %>
                 <div class="row row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
@@ -198,7 +183,6 @@
             <% } %>
         </div>
 
-        <!-- My Bookings -->
         <div class="tab-pane fade" id="pills-bookings" role="tabpanel">
             <% if(bookings.length > 0) { %>
                 <div class="row row-cols-1 g-4">

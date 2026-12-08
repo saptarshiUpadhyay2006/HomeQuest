@@ -1,4 +1,4 @@
-if (process.env.NODE_ENV != "production") {
+if (!["production", "test"].includes(process.env.NODE_ENV)) {
     require('dotenv').config();
 }
 
@@ -16,14 +16,21 @@ const LocalStrategy = require("passport-local");
 const passport = require("passport");
 const User = require("./models/user.js");
 const Listing = require("./models/listing.js");
-
+const safeJson = require("./utils/safeJson.js");
+const sameOrigin = require("./utils/sameOrigin.js");
+const tax = require("./utils/tax.js");
+const aiSearch = require("./services/aiSearch.js");
+const { resolveGoogleUser } = require("./services/googleAccount.js");
+const { AMENITIES } = require("./utils/search.js");
+const wrapAsync = require("./utils/wrapAsync.js");
+const bookingController = require("./controllers/booking.js");
 
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const bookingRouter = require("./routes/booking.js");
 const myBookingsRouter = require("./routes/myBookings.js");
-
+const aiRouter = require("./routes/ai.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
@@ -39,6 +46,18 @@ async function main() {
 }
 
 app.set("trust proxy", 1);
+app.locals.safeJson = safeJson;
+const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+app.locals.googleEnabled = googleEnabled;
+app.locals.aiEnabled = aiSearch.enabled();
+app.locals.tax = tax;
+app.locals.AMENITIES = AMENITIES;
+
+// needs the raw body, so this goes before the parsers
+app.post("/webhooks/razorpay", express.raw({ type: "application/json" }), wrapAsync(bookingController.razorpayWebhook));
+
+app.use(sameOrigin);
+
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.urlencoded({ extended: true }));
@@ -53,7 +72,7 @@ const store = MongoStore.create({
     stringify: false,
 });
 
-store.on("error", () => {
+store.on("error", (err) => {
     console.log("ERROR in Mongo session store", err);
 });
 
@@ -63,15 +82,12 @@ const sessionOptions = {
     resave: false,
     saveUninitialized: true,
     cookie: {
-        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly: true,
+        sameSite: "lax",
+        secure: "auto",
     },
 }
-
-// app.get("/",(req,res)=>{
-//     res.send("Hi I am root");
-// });
 
 app.use(session(sessionOptions));
 app.use(flash());
@@ -80,38 +96,23 @@ app.use(passport.initialize());
 app.use(passport.session());
 passport.use(new LocalStrategy(User.authenticate()));
 
-// Register Google Strategy for production deploy
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
-passport.use(new GoogleStrategy({
-    clientID: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: "/auth/google/callback"
-}, async (accessToken, refreshToken, profile, done) => {
-    try {
-        let user = await User.findOne({ googleId: profile.id });
-        if (!user) {
-            const email = profile.emails && profile.emails[0] ? profile.emails[0].value : "";
-            if (email) {
-                user = await User.findOne({ email });
-            }
-            if (!user) {
-                user = new User({
-                    googleId: profile.id,
-                    email: email || `${profile.id}@google.mock`,
-                    username: profile.displayName.replace(/\s+/g, '').toLowerCase() + Math.floor(Math.random() * 1000)
-                });
-                await user.save();
-            } else {
-                user.googleId = profile.id;
-                await user.save();
-            }
+if (googleEnabled) {
+    passport.use(new GoogleStrategy({
+        clientID: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        callbackURL: "/auth/google/callback",
+        passReqToCallback: true,
+        state: true
+    }, async (req, accessToken, refreshToken, profile, done) => {
+        try {
+            const { user, message } = await resolveGoogleUser(req.user, profile);
+            return done(null, user || false, message && { message });
+        } catch (err) {
+            return done(err);
         }
-        return done(null, user);
-    } catch (err) {
-        return done(err, null);
-    }
-}));
-
+    }));
+}
 
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
@@ -121,7 +122,6 @@ app.use((req, res, next) => {
     res.locals.error = req.flash("error");
     res.locals.currUser = req.user;
     
-    // Default SEO Metadata
     res.locals.title = 'HomeQuest - Discover Your Perfect Stay';
     res.locals.description = 'Discover the most beautiful and unique stays around the world with HomeQuest. Book your perfect getaway today.';
     res.locals.ogImage = 'https://homequest-spuk.vercel.app/logo.png';
@@ -129,7 +129,6 @@ app.use((req, res, next) => {
     next();
 })
 
-// Dynamic Sitemap Route
 app.get("/sitemap.xml", async (req, res) => {
     try {
         res.header('Content-Type', 'application/xml');
@@ -182,15 +181,7 @@ app.get("/sitemap.xml", async (req, res) => {
     }
 });
 
-// app.get("/demouser",async(req,res)=>{
-//     let fakeUser=new User({
-//         email:"student@gmail.com",
-//         username:"delta-student"
-//     });
-//     let registeredUser=await User.register(fakeUser,"helloworld");
-//     res.send(registeredUser);
-// })
-
+app.use("/", aiRouter);
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/listings/:id/bookings", bookingRouter);
@@ -222,12 +213,30 @@ app.get("/terms", (req, res) => {
 });
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT, () => {
-    console.log(`Server is listening on port ${PORT}`);
+app.use((req, res, next) => next(new ExpressError(404, "Page not found")));
+
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    // bad ObjectId in the url
+    const rejectedUpload = err.name === "MulterError";
+    const status = err.name === "CastError" ? 404 : rejectedUpload ? 400 : err.statusCode || err.status || 500;
+    if (status >= 500) console.error(err);
+    const message = status >= 500 ? "Something went wrong"
+        : err.name === "CastError" ? "Page not found"
+        : rejectedUpload ? "Upload up to 5 images of at most 5 MB each."
+        : err.message;
+    res.locals.success ??= [];
+    res.locals.error ??= [];
+    res.locals.currUser ??= req.user;
+    res.status(status).render("error.ejs", { message, title: `${message} | HomeQuest` });
 });
 
-// app.listen(8080,()=>{
-//     console.log("server is listening to port 8080");
-// });
+// tests require this file, so only listen when run directly
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server is listening on port ${PORT}`);
+    });
+}
 
 module.exports = app;
+module.exports.sessionStore = store;

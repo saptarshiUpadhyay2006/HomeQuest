@@ -7,13 +7,11 @@ const Listing=require("../models/listing.js");
 const{validateReview,isLoggedIn,isReviewAuthor}=require("../middleware.js")
 
 const reviewController=require("../controllers/review.js");
+const limits=require("../services/rateLimit.js");
 
-//Reviews
-//Post route 
 router.post("/",
-    isLoggedIn,validateReview,wrapAsync(reviewController.createReview));
+    isLoggedIn,limits.posting,validateReview,wrapAsync(reviewController.createReview));
 
-//Delete review route
 router.delete(
     "/:reviewId",
     isLoggedIn,

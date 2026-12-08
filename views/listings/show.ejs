@@ -7,32 +7,22 @@
 %>
 
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Accommodation",
-  "name": "<%- listing.title.replace(/"/g, '\\"') %>",
-  "description": "<%- listing.description ? listing.description.replace(/"/g, '\\"') : '' %>",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "<%- listing.location.replace(/"/g, '\\"') %>",
-    "addressCountry": "<%- listing.country.replace(/"/g, '\\"') %>"
-  },
-  "image": "<%- locals.ogImage %>",
-  "url": "https://homequest-spuk.vercel.app/listings/<%= listing._id %>",
-  "offers": {
-    "@type": "Offer",
-    "price": "<%= listing.price %>",
-    "priceCurrency": "INR",
-    "availability": "https://schema.org/InStock",
-    "priceValidUntil": "2027-12-31"
-  }
-}
+<%- safeJson({
+    "@context": "https://schema.org",
+    "@type": "Accommodation",
+    name: listing.title,
+    description: listing.description || "",
+    address: { "@type": "PostalAddress", addressLocality: listing.location, addressCountry: listing.country },
+    image: locals.ogImage,
+    url: "https://homequest-spuk.vercel.app/listings/" + listing._id,
+    offers: { "@type": "Offer", price: tax.withTax(listing.price, listing.country), priceCurrency: "INR", availability: "https://schema.org/InStock", priceValidUntil: "2027-12-31" }
+}) %>
 </script>
     <script>
         const mapToken = "<%=process.env.MAP_TOKEN%>";
     </script>
     <script id="listing-data" type="application/json">
-    <%- JSON.stringify(listing) %>
+    <%- safeJson({ title: listing.title, geometry: listing.geometry }) %>
 </script>
     <script>
         const listing = JSON.parse(document.getElementById('listing-data').textContent);
@@ -168,14 +158,13 @@
             }
         }
 
-        .sticky-box:hover {
-            transform: translateY(-8px);
+        .sticky-box:focus-within {
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.18);
             border-color: rgba(227, 73, 73, 0.3);
         }
 
         .price-display {
-            font-size: 1.8rem;
+            font-size: 1.4rem;
             font-weight: 800;
             margin-bottom: 0;
             color: #e34949;
@@ -193,12 +182,12 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 1rem;
-            flex-wrap: wrap;
+            gap: 0.75rem;
         }
 
         .pricing-item {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             gap: 0.2rem;
@@ -212,6 +201,12 @@
 
         [data-theme="dark"] .pricing-divider {
             background: rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 420px), (min-width: 992px) and (max-width: 1199.98px) {
+            .pricing-card-wrapper { padding: 1rem 0.75rem; }
+            .price-display { font-size: 1.15rem; }
+            .pricing-item .price-type { letter-spacing: 0; font-size: 0.72rem; }
         }
 
         .price-type {
@@ -243,7 +238,7 @@
         }
 
         .review-card:hover {
-            transform: translateY(-8px) scale(1.02);
+            transform: translateY(-3px);
             box-shadow: 0 15px 35px rgba(227, 73, 73, 0.15);
             border-color: rgba(227, 73, 73, 0.2);
         }
@@ -257,7 +252,7 @@
             box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
             border: 4px solid var(--card-bg);
             transition: height 0.3s ease;
-            background-color: #eee; /* Fallback visibility */
+            background-color: var(--soft-bg); /* Fallback visibility */
         }
 
         @media (max-width: 768px) {
@@ -349,6 +344,14 @@
             letter-spacing: 1px;
         }
 
+        @media (max-width: 420px) {
+            .btn-primary-custom {
+                padding: 0.9rem 0.8rem;
+                font-size: 0.95rem;
+                letter-spacing: 0;
+            }
+        }
+
         .btn-primary-custom:hover {
             transform: translateY(-4px) scale(1.02);
             box-shadow: 0 12px 30px rgba(227, 73, 73, 0.6);
@@ -422,7 +425,7 @@
 
         .amenity-item:hover {
             background: rgba(227, 73, 73, 0.08);
-            transform: translateX(10px);
+            transform: translateX(4px);
             border-color: rgba(227, 73, 73, 0.2);
         }
 
@@ -434,13 +437,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: white;
+            background: var(--card-bg);
             border-radius: 10px;
             box-shadow: 0 4px 10px rgba(227, 73, 73, 0.2);
-        }
-
-        [data-theme="dark"] .amenity-item i {
-            background: #222;
         }
 
         .review-author-avatar {
@@ -459,10 +458,10 @@
         [data-theme="dark"] .review-author-avatar {
             background: linear-gradient(135deg, #e34949 0%, #ff6b6b 100%);
         }
+            #weather-content { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
     </style>
 
     <div class="container mt-4 mb-5">
-        <!-- Header Section -->
         <div class="mb-4">
             <h1>
                 <%= listing.title %>
@@ -491,7 +490,6 @@
             </div>
         </div>
 
-        <!-- Asymmetric Photo Grid -->
         <div class="photo-grid-container position-relative">
             <% if (listing.images && listing.images.length > 0) { %>
                 <% if (listing.images.length === 1) { %>
@@ -541,7 +539,6 @@
                         </div>
                     </div>
                 <% } else { %>
-                    <!-- 5 or more images (Airbnb Classic) -->
                     <div class="photo-grid-5">
                         <div class="grid-image-wrapper">
                             <div class="skeleton" style="width:100%; height:100%; position:absolute; top:0; left:0; z-index:1;"></div>
@@ -566,14 +563,12 @@
                 </div>
             <% } %>
 
-            <!-- Floating "Show all photos" Button -->
             <% if ((listing.images && listing.images.length > 1) || (listing.image && listing.image.url)) { %>
                 <button class="show-all-photos-btn" data-bs-toggle="modal" data-bs-target="#galleryModal">
                     <i class="fa-solid fa-images me-2"></i>Show all photos
                 </button>
             <% } %>
 
-            <!-- Wishlist Button Overlay -->
             <% if(currUser) { %>
                 <button class="wishlist-btn-show" onclick="toggleWishlist(event, '<%= listing._id %>')">
                     <i class="<%= currUser.wishlist && currUser.wishlist.includes(listing._id) ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
@@ -582,9 +577,7 @@
         </div>
 
         <div class="row">
-            <!-- Left Column: Details & Reviews -->
             <div class="col-lg-8 pe-lg-5">
-                <!-- Host Info -->
                 <div class="host-info">
                     <div class="host-avatar">
                         <%= listing.owner ? listing.owner.username.charAt(0).toUpperCase() : "?" %>
@@ -592,13 +585,14 @@
                     <div>
                         <h5 class="mb-0">Hosted by <%= listing.owner ? listing.owner.username : "Unknown Host" %>
                         </h5>
-                        <small class="text-muted">Superhost</small>
+                        <% if (listing.maxGuests) { %>
+                            <small class="text-muted">Up to <%= listing.maxGuests %> guests<% if (listing.bedrooms != null) { %> · <%= listing.bedrooms === 0 ? "studio" : listing.bedrooms + (listing.bedrooms === 1 ? " bedroom" : " bedrooms") %><% } %></small>
+                        <% } %>
                     </div>
                 </div>
 
                 <hr class="my-4 text-muted">
 
-                <!-- Description -->
                 <div class="mb-5">
                     <h4 class="section-title">About this space</h4>
                     <p class="text-muted" style="line-height: 1.8;">
@@ -608,13 +602,25 @@
 
                 <hr class="my-4 text-muted">
 
-                <!-- Amenities -->
+                <% if (aiEnabled) { %>
+                    <div class="ai-panel mb-5">
+                        <h4 class="ai-panel-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Ask about this stay</h4>
+                        <form class="ai-ask" data-ai-ask="/listings/<%= listing._id %>/ask">
+                            <label for="question" class="visually-hidden">Your question</label>
+                            <input type="text" id="question" class="form-control" maxlength="300" required placeholder="Is there a kitchen? Can 5 people stay?">
+                            <button class="btn btn-brand">Ask</button>
+                        </form>
+                        <p class="ai-answer" data-ai-status role="status"></p>
+                        <p class="ai-note">Answered by AI from this listing's details only. Confirm anything important with the host.</p>
+                    </div>
+                <% } %>
+
                 <% if(listing.amenities && listing.amenities.length> 0) { %>
                     <div class="mb-5">
                         <h4 class="section-title">What this place offers</h4>
                         <div class="row mt-3">
                             <% const amenityIcons={ "Wifi" : "fa-wifi" , "Pool" : "fa-person-swimming" , "AC"
-                                : "fa-wind" , "Kitchen" : "fa-kitchen-set" , "Parking" : "fa-square-p" , "Gym"
+                                : "fa-wind" , "Kitchen" : "fa-kitchen-set" , "Parking" : "fa-square-parking" , "Gym"
                                 : "fa-dumbbell" , "TV" : "fa-tv" , "Workspace" : "fa-laptop-code" }; %>
                                 <% for(let amenity of listing.amenities) { %>
                                     <div class="col-12 col-md-6 amenity-item">
@@ -629,7 +635,6 @@
                     <hr class="my-4 text-muted">
                     <% } %>
 
-                        <!-- Map -->
                         <div class="mb-5">
                             <h4 class="section-title">Where you'll be</h4>
                             <p class="text-muted mb-3">
@@ -640,9 +645,7 @@
 
                         <hr class="my-4 text-muted">
 
-                        <!-- Weather & Nearby Sections -->
                 <div class="row mt-4 g-4">
-                    <!-- Weather Card -->
                     <div class="col-md-6">
                         <div class="card h-100 border-0 shadow-sm p-4" style="border-radius: 1.5rem; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
                             <h5 class="fw-800 mb-3"><i class="fa-solid fa-cloud-sun me-2"></i>Current Weather</h5>
@@ -654,7 +657,6 @@
                         </div>
                     </div>
 
-                    <!-- Nearby Attractions -->
                     <div class="col-md-6">
                         <div class="card h-100 border-0 shadow-sm p-4" style="border-radius: 1.5rem; background: var(--card-bg); border: 1px solid var(--border-color) !important;">
                             <h5 class="fw-800 mb-3" style="color: #e34949;"><i class="fa-solid fa-utensils me-2"></i>Nearby Hotspots</h5>
@@ -669,7 +671,6 @@
                     </div>
                 </div>
 
-                <!-- Contact Host Section -->
                 <% if(currUser && !listing.owner._id.equals(currUser._id)) { %>
                     <div class="card border-0 shadow-sm p-4 mt-5 mb-4" style="border-radius: 1.5rem; background: var(--card-bg); border: 1px solid var(--border-color) !important;">
                         <h4 class="section-title">Still have questions?</h4>
@@ -687,7 +688,6 @@
 
                 <hr class="my-5 text-muted">
                 
-                <!-- Review Section -->
                         <div class="mb-4">
                             <h4 class="mb-4">
                                 <i class="fa-solid fa-star text-warning me-2"></i>
@@ -699,7 +699,28 @@
                                                 <% } %>
                             </h4>
 
-                            <% if(currUser) { %>
+                            <% if (summary && (summary.fresh ? summary.liked.length + summary.disliked.length : aiEnabled)) { %>
+                                <div class="ai-panel mb-4" <% if (!summary.fresh) { %>data-ai-summary="/listings/<%= listing._id %>/review-summary"<% } %>>
+                                    <h5 class="ai-panel-title"><i class="fa-solid fa-wand-magic-sparkles"></i> What guests say</h5>
+                                    <div class="row g-3">
+                                        <% for (const [key, label, icon] of [["liked", "Liked", "fa-thumbs-up"], ["disliked", "Could be better", "fa-thumbs-down"]]) { %>
+                                            <% const points = summary.fresh ? summary[key] : []; %>
+                                            <div class="col-md-6" <%= summary.fresh && !points.length ? "hidden" : "" %>>
+                                                <h6 class="ai-<%= key %>"><i class="fa-solid <%= icon %> me-1"></i><%= label %></h6>
+                                                <ul class="mb-0" data-<%= key %>>
+                                                    <% for (const point of points) { %><li><%= point %></li><% } %>
+                                                    <% if (!summary.fresh) { %><li>Summarising reviews…</li><% } %>
+                                                </ul>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    <p class="ai-note">Summarised by AI from the reviews below.</p>
+                                </div>
+                            <% } %>
+
+                            <% if (currUser && reviewBlock) { %>
+                                <p class="text-muted small"><i class="fa-solid fa-circle-info me-1"></i><%= reviewBlock %></p>
+                            <% } else if (currUser) { %>
                                 <div class="card review-card mb-4 p-4">
                                     <h5 class="mb-3">Leave a Review</h5>
                                     <form action="/listings/<%= listing._id%>/reviews" method="POST" novalidate
@@ -774,21 +795,22 @@
                         </div>
             </div>
 
-            <!-- Right Column: Sticky Box -->
             <div class="col-lg-4 mt-4 mt-lg-0">
                 <div class="sticky-box">
                     <div class="pricing-card-wrapper mb-4">
+                        <% const weekendRate = listing.weekendPrice || listing.price; %>
                         <div class="pricing-badge-row">
                             <div class="pricing-item">
                                 <span class="price-type">Weekday</span>
-                                <span class="price-display">&#8377;<%= listing.price.toLocaleString("en-IN") %></span>
+                                <span class="price-display">&#8377;<%= tax.withTax(listing.price, listing.country).toLocaleString("en-IN") %></span>
                             </div>
                             <div class="pricing-divider"></div>
                             <div class="pricing-item text-end">
                                 <span class="price-type">Weekend</span>
-                                <span class="price-display" style="color: #00a699;">&#8377;<%= listing.weekendPrice ? listing.weekendPrice.toLocaleString("en-IN") : listing.price.toLocaleString("en-IN") %></span>
+                                <span class="price-display" style="color: #00a699;">&#8377;<%= tax.withTax(weekendRate, listing.country).toLocaleString("en-IN") %></span>
                             </div>
                         </div>
+                        <p class="text-center text-muted small m-0 mt-2">Per night, <%= tax.gstRate(listing.price, listing.country) ? "including GST" : "before any local taxes" %></p>
                     </div>
 
                     <% if(currUser && listing.owner._id.equals(currUser.id)) { %>
@@ -805,17 +827,20 @@
                                     <label class="form-label small fw-bold text-muted mb-1"
                                         style="font-size: 0.8rem;">DATES (CHECK-IN - CHECK-OUT)</label>
                                     <div class="input-group">
-                                        <span class="input-group-text" style="background-color: var(--bg-color); border-color: #ccc; border-radius: 0.5rem 0 0 0.5rem; color: var(--text-muted);"><i class="fa-regular fa-calendar"></i></span>
+                                        <span class="input-group-text" style="background-color: var(--bg-color); border-color: var(--border-color); border-radius: 0.5rem 0 0 0.5rem; color: var(--text-muted);"><i class="fa-regular fa-calendar"></i></span>
                                         <input type="text" id="dateRangePicker" class="form-control" placeholder="Select dates range" required
-                                            style="border-radius: 0 0.5rem 0.5rem 0; border: 1px solid #ccc; padding: 0.6rem; background-color: var(--bg-color); color: var(--text-color);">
+                                            style="border-radius: 0 0.5rem 0.5rem 0; border: 1px solid var(--border-color); padding: 0.6rem; background-color: var(--bg-color); color: var(--text-color);">
                                     </div>
                                     <input type="hidden" name="checkIn" id="checkInDate" required>
                                     <input type="hidden" name="checkOut" id="checkOutDate" required>
                                 </div>
+                                <div class="mb-3">
+                                    <label for="guests" class="form-label small fw-bold text-muted mb-1" style="font-size: 0.8rem;">GUESTS</label>
+                                    <input type="number" id="guests" name="guests" class="form-control" min="1" max="<%= listing.maxGuests || 30 %>" value="1" required>
+                                </div>
                                 <div class="d-none mb-3 p-3"
                                     id="priceCalculationContainer"
                                     style="background: rgba(227, 73, 73, 0.04); border: 1px solid rgba(227, 73, 73, 0.1); border-radius: 1rem; font-size: 0.95rem;">
-                                    <!-- Weekday Price Breakdown -->
                                     <div class="d-flex justify-content-between mb-2 align-items-center" id="weekdayBreakdownRow">
                                         <span class="text-muted">
                                             <i class="fa-regular fa-sun me-1 text-warning"></i>
@@ -823,7 +848,6 @@
                                         </span>
                                         <span class="fw-bold">₹<span id="weekdayTotal">0</span></span>
                                     </div>
-                                    <!-- Weekend Price Breakdown -->
                                     <div class="d-flex justify-content-between mb-2 align-items-center" id="weekendBreakdownRow">
                                         <span class="text-muted">
                                             <i class="fa-regular fa-moon me-1 text-primary"></i>
@@ -831,11 +855,13 @@
                                         </span>
                                         <span class="fw-bold">₹<span id="weekendTotal">0</span></span>
                                     </div>
-                                    <!-- Horizontal Divider -->
+                                    <div class="d-flex justify-content-between mb-2" id="gstRow">
+                                        <span class="text-muted">GST</span>
+                                        <span class="fw-bold">₹<span id="gstTotal">0</span></span>
+                                    </div>
                                     <hr class="my-2" style="border-top: 1.5px dashed var(--border-color); opacity: 0.7;">
-                                    <!-- Total Price -->
                                     <div class="d-flex justify-content-between align-items-center fw-bold" style="font-size: 1.1rem;">
-                                        <span>Total Est. Cost</span>
+                                        <span>Total to pay</span>
                                         <span style="color: #e34949;">₹<span id="totalPriceDisplay">0</span></span>
                                     </div>
                                 </div>
@@ -852,6 +878,8 @@
                                     
                                     const weekdayPrice = <%= listing.price %>;
                                     const weekendPrice = <%= listing.weekendPrice || listing.price %>;
+                                    const weekdayGst = <%= tax.gstOn(listing.price, listing.country) %>;
+                                    const weekendGst = <%= tax.gstOn(listing.weekendPrice || listing.price, listing.country) %>;
 
                                     const weekdayNightsDisplay = document.getElementById('weekdayNights');
                                     const weekendNightsDisplay = document.getElementById('weekendNights');
@@ -862,8 +890,7 @@
                                     const weekdayRow = document.getElementById('weekdayBreakdownRow');
                                     const weekendRow = document.getElementById('weekendBreakdownRow');
 
-                                    // Safely load bookedRanges passed from the backend
-                                    const bookedRanges = <%- JSON.stringify(typeof bookedRanges !== 'undefined' ? bookedRanges : []) %>;
+                                    const bookedRanges = <%- safeJson(typeof bookedRanges !== 'undefined' ? bookedRanges : []) %>;
 
                                     flatpickr("#dateRangePicker", {
                                         mode: "range",
@@ -878,13 +905,12 @@
                                                 checkInInput.value = instance.formatDate(start, "Y-m-d");
                                                 checkOutInput.value = instance.formatDate(end, "Y-m-d");
 
-                                                // Calculate weekday vs weekend nights
                                                 let weekdays = 0;
                                                 let weekends = 0;
                                                 let current = new Date(start);
 
                                                 while (current < end) {
-                                                    let day = current.getDay(); // 5 = Friday, 6 = Saturday
+                                                    let day = current.getDay();
                                                     if (day === 5 || day === 6) {
                                                         weekends++;
                                                     } else {
@@ -895,16 +921,17 @@
 
                                                 const weekdayTotal = weekdays * weekdayPrice;
                                                 const weekendTotal = weekends * weekendPrice;
-                                                const grandTotal = weekdayTotal + weekendTotal;
+                                                const gstTotal = Math.round((weekdays * weekdayGst + weekends * weekendGst) * 100) / 100;
+                                                const grandTotal = Math.round((weekdayTotal + weekendTotal + gstTotal) * 100) / 100;
+                                                document.getElementById('gstTotal').innerText = gstTotal.toLocaleString("en-IN");
+                                                document.getElementById('gstRow').classList.toggle('d-none', gstTotal === 0);
 
-                                                // Update UI values
                                                 weekdayNightsDisplay.innerText = weekdays;
                                                 weekendNightsDisplay.innerText = weekends;
                                                 weekdayTotalDisplay.innerText = weekdayTotal.toLocaleString("en-IN");
                                                 weekendTotalDisplay.innerText = weekendTotal.toLocaleString("en-IN");
                                                 totalDisplay.innerText = grandTotal.toLocaleString("en-IN");
 
-                                                // Show/Hide rows
                                                 if (weekdays > 0) {
                                                     weekdayRow.classList.remove('d-none');
                                                 } else {
@@ -933,7 +960,6 @@
         </div>
     </div>
 
-    <!-- Gallery Lightbox Modal -->
     <div class="modal fade" id="galleryModal" tabindex="-1" aria-labelledby="galleryModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-lg-down">
             <div class="modal-content border-0" style="background: rgba(0, 0, 0, 0.95); border-radius: 1.5rem; overflow: hidden;">
@@ -942,7 +968,6 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-0 d-flex align-items-center justify-content-center" style="min-height: 70vh;">
-                    <!-- Hero Image Gallery (Swiper) inside Modal -->
                     <div class="swiper mySwiper w-100 h-100" style="max-height: 80vh;">
                         <div class="swiper-wrapper">
                             <% if(listing.images && listing.images.length > 0) { %>
@@ -990,7 +1015,6 @@
         (function() {
             const coords = JSON.parse(document.getElementById('listing-coordinates').dataset.coords);
             
-            // Fetch Weather
             async function fetchWeather() {
                 try {
                     const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords[1]}&longitude=${coords[0]}&current_weather=true`);
@@ -1001,7 +1025,6 @@
                     
                     if(!weather) throw new Error("No weather data");
 
-                    // Set dynamic background
                     const gradient = getWeatherGradient(weather.weathercode);
                     weatherCard.style.background = gradient;
 
@@ -1017,18 +1040,19 @@
             }
 
             function getWeatherGradient(code) {
+                // keys are WMO weather codes
                 const gradients = {
-                    0: "linear-gradient(135deg, #FF8C00 0%, #FFD700 100%)", // Clear - Sunny
-                    1: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)", // Mainly Clear
-                    2: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)", // Partly Cloudy
-                    3: "linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%)", // Overcast
-                    45: "linear-gradient(135deg, #757f9a 0%, #d7dde8 100%)", // Fog
-                    61: "linear-gradient(135deg, #203a43 0%, #2c5364 100%)", // Rain
-                    95: "linear-gradient(135deg, #0f0c29 0%, #302b63 100%, #24243e 100%)" // Storm
+                    0: "linear-gradient(135deg, #FF8C00 0%, #FFD700 100%)",
+                    1: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+                    2: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+                    3: "linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%)",
+                    45: "linear-gradient(135deg, #757f9a 0%, #d7dde8 100%)",
+                    61: "linear-gradient(135deg, #203a43 0%, #2c5364 100%)",
+                    95: "linear-gradient(135deg, #0f0c29 0%, #302b63 100%, #24243e 100%)"
                 };
                 
-                if (code >= 51 && code <= 67) return gradients[61]; // Any Rain
-                if (code >= 71 && code <= 86) return "linear-gradient(135deg, #e6e9f0 0%, #eef1f5 100%)"; // Snow
+                if (code >= 51 && code <= 67) return gradients[61];
+                if (code >= 71 && code <= 86) return "linear-gradient(135deg, #e6e9f0 0%, #eef1f5 100%)";
                 
                 return gradients[code] || gradients[1];
             }
@@ -1045,11 +1069,9 @@
                 return codes[code] || "Clear";
             }
 
-            // Fetch Nearby POIs using Tilequery API
             async function fetchNearby() {
                 try {
                     const token = "<%= process.env.MAP_TOKEN %>";
-                    // Tilequery API searches for features within a radius (3000m) around the point
                     const response = await fetch(`https://api.mapbox.com/v4/mapbox.mapbox-streets-v8/tilequery/${coords[0]},${coords[1]}.json?radius=3000&layers=poi_label&access_token=${token}&limit=10`);
                     const data = await response.json();
                     
@@ -1059,12 +1081,10 @@
                     list.innerHTML = "";
                     
                     if (!data.features || data.features.length === 0) {
-                        // Fallback: Try a slightly larger radius or simple geocoding if tilequery fails
                         list.innerHTML = "<p class='text-muted text-center py-3'>No hotspots found nearby</p>";
                         return;
                     }
 
-                    // Mapbox Tilequery returns features in order of proximity
                     const hotspots = data.features.slice(0, 4);
 
                     hotspots.forEach(poi => {
@@ -1072,7 +1092,6 @@
                         const category = props.type || props.class || 'Place';
                         let icon = 'fa-location-dot';
                         
-                        // Smart icon selection based on Mapbox categories
                         if(category.includes('Park') || category.includes('Garden')) icon = 'fa-tree';
                         else if(category.includes('Food') || category.includes('Restaurant')) icon = 'fa-utensils';
                         else if(category.includes('Cafe') || category.includes('Coffee')) icon = 'fa-mug-hot';
@@ -1085,20 +1104,19 @@
                                  style="background: rgba(227, 73, 73, 0.05); cursor: pointer; transition: all 0.2s ease;"
                                  data-lng="${poi.geometry.coordinates[0]}" 
                                  data-lat="${poi.geometry.coordinates[1]}" 
-                                 data-name="${props.name.replace(/'/g, "\\'")}">
-                                <div class="me-3 bg-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; color: #e34949; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                                 data-name="${escapeHtml(props.name)}">
+                                <div class="me-3 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: var(--card-bg); color: #e34949; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
                                     <i class="fa-solid ${icon}"></i>
                                 </div>
                                 <div style="min-width: 0; flex-grow: 1;">
-                                    <div class="fw-bold small text-truncate" style="color: var(--text-color);">${props.name}</div>
-                                    <div class="text-muted text-truncate" style="font-size: 0.75rem;">${category}</div>
+                                    <div class="fw-bold small text-truncate" style="color: var(--text-color);">${escapeHtml(props.name)}</div>
+                                    <div class="text-muted text-truncate" style="font-size: 0.75rem;">${escapeHtml(category)}</div>
                                 </div>
                                 <div class="ms-2 text-muted small"><i class="fa-solid fa-chevron-right"></i></div>
                             </div>
                         `;
                     });
 
-                    // Set up click listeners for the hotspots
                     setupHotspotClicks();
 
                 } catch (err) {
@@ -1115,23 +1133,20 @@
                         const name = item.dataset.name;
 
                         if (window.mapInstance) {
-                            // 1. Smoothly fly to the coordinates of the clicked POI
                             window.mapInstance.flyTo({
                                 center: [lng, lat],
                                 zoom: 15,
                                 essential: true
                             });
 
-                            // 2. Clear any existing active hotspot pin
                             if (window.activeHotspotMarker) {
                                 window.activeHotspotMarker.remove();
                             }
 
-                            // 3. Drop a custom red pin marker and bind Google Maps popup
                             const popup = new mapboxgl.Popup({ offset: 25 })
                                 .setHTML(`
                                     <div style="font-family: 'Outfit', sans-serif; padding: 5px; color: #222;">
-                                        <div style="font-weight: 800; font-size: 0.9rem; margin-bottom: 5px;">${name}</div>
+                                        <div style="font-weight: 800; font-size: 0.9rem; margin-bottom: 5px;">${escapeHtml(name)}</div>
                                         <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}" 
                                            target="_blank" 
                                            class="btn btn-sm text-white py-1 px-2 text-decoration-none d-inline-block" 
@@ -1148,7 +1163,6 @@
 
                             window.activeHotspotMarker.togglePopup();
 
-                            // 4. Smooth scroll the map container into focus
                             document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
                         }
                     });
@@ -1159,3 +1173,4 @@
             fetchNearby();
         })();
     </script>
+<script src="/js/ai.js" defer></script>

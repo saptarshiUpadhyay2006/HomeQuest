@@ -25,7 +25,8 @@ module.exports.saveRedirectUrl = (req, res, next) => {
 module.exports.isOwner=async(req,res,next)=>{
     let {id}=req.params;
     let listing=await Listing.findById(id);
-    if(!listing.owner.equals(req.user._id)){
+    if(!listing) return next(new ExpressError(404,"Listing not found"));
+    if(!listing.owner?.equals(req.user._id)){
         req.flash("error","You don't have permission to edit");
         return res.redirect(`/listings/${id}`);
     }
@@ -59,6 +60,7 @@ module.exports.validateReview=(req,res,next)=>{
 module.exports.isReviewAuthor=async(req,res,next)=>{
     let {id,reviewId}=req.params;
     let review=await Review.findById(reviewId);
+    if(!review) return next(new ExpressError(404,"Review not found"));
     if(!review.author.equals(req.user._id)){
         req.flash("error","You are not the author of this review");
         return res.redirect(`/listings/${id}`);

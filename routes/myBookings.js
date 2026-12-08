@@ -2,20 +2,16 @@ const express = require("express");
 const router = express.Router();
 const bookingController = require("../controllers/booking.js");
 const { isLoggedIn } = require("../middleware.js");
+const wrapAsync = require("../utils/wrapAsync.js");
 
-// Get all bookings for the logged-in user
-router.get("/", isLoggedIn, bookingController.index);
+router.get("/", isLoggedIn, wrapAsync(bookingController.index));
 
-// Show a specific booking
-router.get("/:bookingId", isLoggedIn, bookingController.showBooking);
+router.get("/:bookingId", isLoggedIn, wrapAsync(bookingController.showBooking));
 
-// Cancel a specific booking
-router.post("/:bookingId/cancel", isLoggedIn, bookingController.cancelBooking);
+router.post("/:bookingId/cancel", isLoggedIn, wrapAsync(bookingController.cancelBooking));
 
-// Checkout a pending booking
-router.get("/:bookingId/checkout", isLoggedIn, bookingController.checkoutBooking);
+router.get("/:bookingId/checkout", isLoggedIn, wrapAsync(bookingController.checkoutBooking));
 
-// Download receipt for a paid booking
-router.get("/:bookingId/receipt", isLoggedIn, bookingController.generateReceipt);
+router.get("/:bookingId/receipt", isLoggedIn, wrapAsync(bookingController.generateReceipt));
 
 module.exports = router;
